@@ -1,4 +1,4 @@
-# Toghen's FigCraft target, at `@toghen/figma` 0.1.20 (0.1.0 was 7.0.1 before the split)
+# Toghen's FigCraft target, at `@toghen/figma` 0.1.21 (0.1.0 was 7.0.1 before the split)
 
 What `toghen-figma` does when it writes into FigCraft, as an agent needs it to read a run and to know what will be refused. The commands, their order and the CSS and Figma sides are `toghen:pipeline`'s. The authority is Toghen's own `figma/specs.md` (*FigCraft*) and `reference.md` (*Into FigCraft*, *Headless*, *The lock*).
 
@@ -7,7 +7,7 @@ What `toghen-figma` does when it writes into FigCraft, as an agent needs it to r
 | Flag | Into | Saved by | Needs |
 |---|---|---|---|
 | `--figcraft <port>` | the file the app shows when the run starts | the person | the app started with `--control <port>` |
-| `--figcraft-file <path.figcraft>` | that file, headless (a new one when the path has none) | the run, once it completed | `figcraft-cli` 0.8.0 or later (0.15.1 or later only from figma 0.1.16), from `FIGCRAFT_CLI` or the PATH; the file's folder |
+| `--figcraft-file <path.figcraft>` | that file, headless (a new one when the path has none) | the run, once it completed | `figcraft-cli` 0.19.0 or later, from `FIGCRAFT_CLI` or the PATH; the file's folder |
 
 Both go on `variables`, `components` and `sync`, and on `lock`. They exclude each other. With either, `--library` and `--use` take a `.figcraft` file (*Libraries*, below).
 
@@ -19,7 +19,8 @@ Both go on `variables`, `components` and `sync`, and on `lock`. They exclude eac
   - On success it ends with `Saved <path>.`
   - A run that stopped partway saves nothing and says `<path> was not saved: the run did not complete.` The file on disk is as it was.
   - A dry run never saves.
-  - A CLI older than 0.8.0 stops before opening anything. A missing binary says `<cli> was not found: put figcraft-cli on the PATH, or name it with FIGCRAFT_CLI.`
+  - The session is `figcraft-cli mcp --headless`, with `--automation-read-root` and `--automation-write-root` for each folder that holds the target, the `--library` or a `--use`. FigCraft opens and saves nothing elsewhere, so a library the target already uses and the run does not name belongs in one of them.
+  - A CLI older than 0.19.0 stops before opening anything: `<cli> is <version>: a headless run needs figcraft-cli 0.19.0 or later.`, or `<cli> takes no --headless: …`. One that ends at once has its whole error printed: `<cli> mcp ended (exit <n>): …`. A missing binary says `<cli> was not found: put figcraft-cli on the PATH, or name it with FIGCRAFT_CLI.`
   - A folder that does not exist, for the file or for a `--library` the run builds, stops the run before it reaches FigCraft: `<flag> <path>: the folder <folder> does not exist, so the run could not save the file there; nothing was written`.
   - `initialize` is waited for 60 s, every later request 10 minutes. Past that the session and the run stop, exit 1: `<cli> mcp did not answer <command> within <s> s, so the session was stopped`. A line on the child's standard output that is not MCP stops them too: `<cli> mcp wrote what is not MCP on its standard output: "<line>"`.
   - The fonts are the machine's; `FIGCRAFT_NO_SYSTEM_FONTS=1` in the environment reaches the child.
@@ -86,7 +87,7 @@ With stamps, a value changed by hand is drift: kept, and reported as `member "<m
 
 - **Variables:** collections, modes added and removed (never the default), the four types, values per mode, aliases, scopes, Web code syntax, renames, deletes.
 - **Styles:**
-  - text styles with family, style, size, line height and letter spacing bound;
+  - text styles with family, style, size, line height and letter spacing bound, in the family's face at the token's `fontWeight`, spelled as FigCraft lists it; `Regular`, with a warning, when the family lists none. The weight is not bound: Toghen asks for no such binding, though `style.bind` takes `fontWeight` in 0.20.0;
   - effect styles with drop and inner shadows;
   - paint styles with gradients.
 - **Component sets:**
@@ -132,7 +133,7 @@ Not written, without a refusal:
 
 ## Since 0.1.0
 
-Up to 0.1.16, each was reported by a consumer's FigCraft run and reproduced with synthetic files: against `figcraft-cli` 0.10.0 up to 0.1.15, against 0.15.1 for 0.1.16. 0.1.17's came from the review of 23 November 2026; its library fix rests on what `figcraft-cli` 0.18.1 answers headless. 0.1.18's came from the skills' measurement of 25 November 2026 (`figma/decisions.md`, 25 October to 26 November 2026).
+Up to 0.1.16, each was reported by a consumer's FigCraft run and reproduced with synthetic files: against `figcraft-cli` 0.10.0 up to 0.1.15, against 0.15.1 for 0.1.16. 0.1.17's came from the review of 23 November 2026; its library fix rests on what `figcraft-cli` 0.18.1 answers headless. 0.1.18's came from the skills' measurement of 25 November 2026. 0.1.21's came from a consumer's run again, and were measured against `figcraft-cli` 0.20.0 (`figma/decisions.md`, 25 October to 20 December 2026).
 
 | Version | What changed | What an agent sees |
 |---|---|---|
@@ -155,3 +156,4 @@ Up to 0.1.16, each was reported by a consumer's FigCraft run and reproduced with
 | 0.1.18 | The lock keeps a library's id and no path. A path in a message is as typed. A dry run finds a library by the lock's id, and names only the sets the restack would move | `Saved design/app.figcraft.`, not an absolute path. A moved library's dry run says `a run would point it at <path>`. After a real run, the next dry run has no `a run would restack` line |
 | 0.1.19 | A first headless run names its new file as later runs do. `lock`'s dry run says what `lock` would do. A set's step count leaves out the re-layout. An entry lib could not read is named once | `Enabled design/kit.figcraft in "app"` on the first run, not `in "Untitled"`. `Dry run: "app" has 0 updates from design/kit.figcraft waiting; a run would accept them, then write the lock.` An unchanged set prints `Chip: 0 steps · 0 created · 0 updated · 0 deleted`, a first build still `1 step`. `the entry document "/…/tokens/nope.resolver.json" could not be read. ENOENT: no such file or directory` |
 | 0.1.20 | A file of a list of token files that does not load is named once, on lib 0.2.2 | `the entry's token file "/…/tokens/nope.tokens.json" could not be read. ENOENT: no such file or directory`, where 0.1.19 named it three times |
+| 0.1.21 | A headless run passes `--headless` and the folders it may read and write, and needs `figcraft-cli` 0.19.0. A text style takes its family's face at its `fontWeight`, and one whose weight is a reference is written once. A style's field that follows its variable is not drift. One `strokeWeight` or `cornerRadius` lets a layer's own sides or corners go. `--verbose` names the styles a plan writes | Runs against `figcraft-cli` 0.20.0, where before every one stopped. `"mini.type.label.fontWeight" is 500, and "Inter" has no face of that weight listed, so the style is "Regular".` `update mini.type.label: fontSize, fontSize binding`. An effect style stamped before reads as drift once more, until it is written |

@@ -1,6 +1,6 @@
 # Messages a run prints, and what to do
 
-*Pinned to `@toghen/figma` 0.1.20 (lib 0.2.2, postcss 0.2.0) and `@toghen/query` 0.1.3 (lib, postcss and query 0.1.0 were 6.0.0, 0.21.0 and 0.2.0 before the split), checked 26 November 2026 against what `figma/cli/*.ts` prints, `figma/reference.md` (*The command line*, *Libraries in FigCraft*), `lib/reference.md` (*load*) and `query/guide.md`, each at its tag, then measured the same day headless against `figcraft-cli` 0.18.1; Figma's lines were not run. Checked before on 25 November 2026 against figma 0.1.17, also `figma/main/engines/styleSyncEngine.ts` and `postcss/reference.md` (*Messages*); on 23 November 2026 against figma 0.1.16, and lib, postcss and query as of 24 October 2026. Text in `<angle brackets>` varies. Sources: `figma/cli/*.ts`, `figma/main/components/resolve.ts`, `figma/reference.md`, `postcss/reference.md` (*Messages*).*
+*Pinned to `@toghen/figma` 0.1.21 (lib 0.2.2, postcss 0.2.1) and `@toghen/query` 0.1.3 (lib, postcss and query 0.1.0 were 6.0.0, 0.21.0 and 0.2.0 before the split), checked 20 December 2026 against what `figma/cli/*.ts` prints, `figma/reference.md` (*The command line*, *Libraries in FigCraft*), `lib/reference.md` (*load*) and `query/guide.md`, each at its tag, then measured the same day headless against `figcraft-cli` 0.20.0, the refusals of an older CLI with stand-ins; Figma's lines were not run. Checked before on 26 November 2026 against figma 0.1.20 and `figcraft-cli` 0.18.1; on 25 November 2026 against figma 0.1.17, also `figma/main/engines/styleSyncEngine.ts` and `postcss/reference.md` (*Messages*); on 23 November 2026 against figma 0.1.16, and lib, postcss and query as of 24 October 2026. Text in `<angle brackets>` varies. Sources: `figma/cli/*.ts`, `figma/main/components/resolve.ts`, `figma/reference.md`, `postcss/reference.md` (*Messages*).*
 
 Problems go to standard error, plans and reports to standard output. A message that ends a run is marked **stops**.
 
@@ -72,7 +72,7 @@ The whole list of checks: `figma/component-files.md` (*What is checked*).
 
 ## Variables and styles
 
-The plan prints `Variable plan: <c> creates · <u> updates · <s> skips (<n> <cause> · …)[ · modes · scopes · warnings · breaking]`, the causes most frequent first, then one line per row worth reading; `Style plan:` the same. The causes, in the line's words: `unchanged`, `drifted`, `copies`, `unsupported type`, `refused`, `in a closed collection`, `type conflict`, `cannot be written`, `cannot be built`, `no font`, `font not loaded`. Every cause but `unchanged` lists its rows as `skipped: <reason>`, ten per cause, then `…and <n> more; --verbose lists them`. With `--verbose` every row is listed, `unchanged: <path>` included.
+The plan prints `Variable plan: <c> creates · <u> updates · <s> skips (<n> <cause> · …)[ · modes · scopes · warnings · breaking]`, the causes most frequent first, then one line per row worth reading; `Style plan:` the same. The causes, in the line's words: `unchanged`, `drifted`, `copies`, `unsupported type`, `refused`, `in a closed collection`, `type conflict`, `cannot be written`, `cannot be built`, `no font`, `font not loaded`. Every cause but `unchanged` lists its rows as `skipped: <reason>`, ten per cause, then `…and <n> more; --verbose lists them`. With `--verbose` every row is listed, `unchanged: <path>` included, and every style the plan writes: `create <path>`, `update <path>: <fields>`, `restamp <path>`.
 
 | Message | Meaning | Do |
 |---|---|---|
@@ -81,13 +81,13 @@ The plan prints `Variable plan: <c> creates · <u> updates · <s> skips (<n> <ca
 | `The part axis "state" folds into a collection of that name, and the base collection or a modifier already has it. …` **stops** | | Rename the axis in the vocabulary, or `layout=parts` |
 | `Variable sync will not run: N step(s) would lose something in Figma, and nothing was written; pass --allow-breaking to take it` **stops** | With `breaking: the mode "<ctx>" of collection "<m>" is gone` | The person decides |
 | `skipped: "<path>" cannot be written in <context>: <reason>` / `skipped: "<path>" cannot be built in <mode>: <reason>` | A value Figma cannot hold, or one lib refuses with its sentence, such as `… cannot be computed: currentColor has no value until an element uses it.` | Read the reason; change the token, or give it `figma.value` where the guide allows |
-| `drifted: <path> — <modes that moved>` | A hand edit in Figma or FigCraft, kept | Report it; the person decides on `--overwrite-drift` |
+| `drifted: <path> — <modes that moved>` | A hand edit in Figma or FigCraft, kept. A style's field that follows its variable is not one; an effect style stamped before figma 0.1.21 can read as one once more | Report it; the person decides on `--overwrite-drift` |
 | `skipped: "<path>" is currentColor, which Figma cannot hold; skipped.` | | Add `figma.value` (`figma/guide.md`, *A value only CSS can hold*) |
 | `skipped: "<path>" is a letter spacing in em, …; skipped.` | | Same |
 | `skipped: "<path>" is defined only in theme=dark and has no value where theme=light, the default; …` | | Give it a default value |
 | `note: N variables are offered to every field: …; declare figma.scopes to narrow them.` | | Optional: add `figma.scopes` |
 | `"<style>" uses "<family>": "<a>" and "<b>" are not available in Figma.` | A font fallback on this machine | Install the face, or accept it |
-| `"<path>.fontWeight" is <weight>, which the text style cannot hold: a text style takes its weight from its font style, and the token names none, so the style is "Regular".` | A typography token with a literal `fontWeight` and no `fontStyle`, on every plan, 400 included. No weight is turned into a style name | Add a `fontStyle` member, or accept the style named |
+| `"<path>.fontWeight" is <weight>, and "<family>" has no face of that weight listed, so the style is "Regular".` | A typography token with no `fontStyle`, whose family lists no upright face of exactly that weight on this machine | Give the token a weight the family lists, install the face, or add a `fontStyle` member |
 | `"<component>": "<axis>" stays in the path, one variable per part: …` | How parts became variables | Informational |
 | `Variable sync: <a> applied · <s> skipped · <f> failed[ · <c> cancelled]` then `failed: <reason>` and `Variable sync did not complete, so no component was run.` **stops** | Figma refused a write. `skipped` counts skips, failed prerequisites and cancellations, not warnings or notes | Read the reason; run again after fixing |
 
@@ -134,7 +134,8 @@ A component that cannot run prints `<file>: was not planned: <headline>` or `<fi
 | `Writing into <path> headless, with figcraft-cli <version>.` | Headless start | |
 | `<cli> was not found: put figcraft-cli on the PATH, or name it with FIGCRAFT_CLI.` **stops** | | Install it, or set `FIGCRAFT_CLI` |
 | `<cli> did not start: <reason>` **stops** | | Check the binary and its permissions |
-| `<cli> is <version>: a headless run needs figcraft-cli 0.8.0 or later, …` **stops** | | Upgrade to the app's version |
+| `<cli> is <version>: a headless run needs figcraft-cli 0.19.0 or later.`, or `<cli> takes no --headless: …` **stops** | | Upgrade to the app's version |
+| `<cli> mcp ended (exit <n>): <its whole error>` **stops** | Headless: the CLI refused to start. `the argument '--headless' cannot be used multiple times` is a wrapper in `FIGCRAFT_CLI` that adds flags the run now passes itself | Read the error; remove the wrapper |
 | `Saved <path>.` | Headless, completed | Commit the file, or keep it as an artifact |
 | `<path> was not saved: the run did not complete.` (exit 1) | Headless, stopped partway | The file is as it was; fix and rerun |
 | `--figcraft-file <path>: the folder <folder> does not exist, so the run could not save the file there; nothing was written` (or `--library <path>: …` for a library the run builds) **stops** | Checked before the run reaches FigCraft | Create the folder |

@@ -248,3 +248,27 @@ The entry of 25 October, *With it*, says Biome lints and formats the code and `p
 - The pins, dates and *Checked* rows in every skill. `toghen-target.md` gains a 0.1.20 row.
 
 **What the measurement found in the tools.** Nothing new. lib's own `decisions.md` notes three messages left as they are: a listed resolver document and a listed file that holds no group still cite the wrapper, and a mapped reference names its location twice.
+
+## Measured again: figma 0.1.21, postcss 0.2.1, FigCraft 0.20.0 (20 December 2026)
+
+**Status:** done. The plugin is 0.1.7.
+
+**Why.** Four issues, three on figma and one on postcss, were fixed and released the same day as figma 0.1.21 and postcss 0.2.1. figma now needs `figcraft-cli` 0.19.0, so the FigCraft pin moves from 0.18.1 to 0.20.0, the version installed. lib stays 0.2.2, query 0.1.3.
+
+**How it was checked.** By the routine in [specs.md](specs.md). Read at each tag: figma's *Fixed and ruled: six faults of a FigCraft run* and postcss's *Fixed: a member read through a reference skipped the token it names*. For FigCraft: the release notes since 0.18.1, the changes of `docs/mcp.md`, `docs/cli.md` and `docs/control-protocol.md`, searched for what a Toghen run meets and not read whole, and the command list, kept as `.reference/skills-research/figcraft-commands-0.20.0.txt`. Then the worked example was written out from `example.md` into a fresh scratch folder, and the packages installed from npm; `npm ls` showed one lib, 0.2.2. FigCraft ran headless only, against `figcraft-cli` 0.20.0, with `FIGCRAFT_NO_SYSTEM_FONTS=1` unless said. Two older CLIs were stand-ins that answer as such a CLI would. Figma and the FigCraft app were not run. FigCraft 0.21.0, of 16 December, was not read.
+
+**What changed in the skills, and the line that showed it.**
+
+- **A headless run starts again, with no wrapper:** `Writing into design/mini.figcraft headless, with figcraft-cli 0.20.0.`, and a second run saved the same bytes. A library in another folder was built, published, locked and used. In `pipeline`, `commands.md`, `figcraft` and `toghen-target.md`.
+- **The CLI's refusals:** `<cli> is 0.18.1: a headless run needs figcraft-cli 0.19.0 or later.` and `<cli> takes no --headless: …`, exit 1. A wrapper that adds the flags itself: `<cli> mcp ended (exit 2): error: the argument '--headless' cannot be used multiple times`. In `messages.md`.
+- **A weight takes its face.** With FigCraft's own fonts, Inter lists Regular, Italic, SemiBold and Bold: 500 gave `"mini.type.label.fontWeight" is 500, and "Inter" has no face of that weight listed, so the style is "Regular".`, and `semi-bold` planned `update mini.type.label: fontName` with no warning. With the machine's Inter, 500 gave no warning. In `example.md`, `messages.md`, `figcraft` and `toghen-target.md`.
+- **A style that follows its variable is not drift.** A size went from 14 to 12 and the token moved to a new one: `update mini.type.label: fontSize, fontSize binding`, no `drifted:` line, and the run after it skipped both styles. In `pipeline` and `messages.md`. That an older effect style reads as drift once more is read from figma's decisions, not measured.
+- **A typography whose weight is a reference is no longer written on every run.** The line that called it known is gone from `pipeline`.
+- **`mcp` without `--headless`** may go to the open app, and `--attach` is deprecated. Read in FigCraft's `docs/mcp.md`. In `figcraft`.
+- postcss: under `references: 'var'`, `--chip-font-letter-spacing: var(--type-label-letter-spacing)`. No skill had taught the old reading.
+- The pins, dates and *Checked* rows in every skill. `toghen-target.md` gains a 0.1.21 row.
+
+**What the measurement found in the tools.**
+
+- **FigCraft 0.20.0 binds a text style's weight.** `style.bind` with `fontWeight` answered `ok`, and the style then read `Semi Bold` with its `wght` axis at 600. 0.18.1's command list has no such field. figma's `specs.md`, `reference.md` and decisions of 0.1.21 still say FigCraft binds none, and figma asks for none. The styles come out right and are written once; only a weight changed in the app does not reach them.
+- A `variables` run with no `--library`, into a file that already uses a library of the same collections, plans `21 creates`, then fails on ``a collection named `mini` already exists`` and saves nothing. The dry run does not foresee it. Not traced, nor tried on an earlier version.
