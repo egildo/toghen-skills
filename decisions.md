@@ -272,3 +272,19 @@ The entry of 25 October, *With it*, says Biome lints and formats the code and `p
 
 - **FigCraft 0.20.0 binds a text style's weight.** `style.bind` with `fontWeight` answered `ok`, and the style then read `Semi Bold` with its `wght` axis at 600. 0.18.1's command list has no such field. figma's `specs.md`, `reference.md` and decisions of 0.1.21 still say FigCraft binds none, and figma asks for none. The styles come out right and are written once; only a weight changed in the app does not reach them.
 - A `variables` run with no `--library`, into a file that already uses a library of the same collections, plans `21 creates`, then fails on ``a collection named `mini` already exists`` and saves nothing. The dry run does not foresee it. Not traced, nor tried on an earlier version.
+
+## Measured again: figma 0.1.22 (20 December 2026)
+
+**Status:** done. The plugin is 0.1.8.
+
+**Why.** The two findings of the entry before this, a weight FigCraft can bind and a collection name a library has taken, were fixed in figma the same day. FigCraft stays at 0.20.0, lib at 0.2.2, postcss at 0.2.1.
+
+**How it was checked.** figma's *Fixed: a font weight bound in FigCraft, and a collection name a library has taken*, read at the tag. Then a small synthetic document, not the worked example, with the package from npm, headless against `figcraft-cli` 0.20.0 and its own fonts. Figma and the FigCraft app were not run.
+
+**What changed in the skills, and the line that showed it.**
+
+- **A weight that refers to a token is bound.** A second run planned nothing, and after 600 became 700 the plan was `restamp mini.heading`. With 500, which Inter lacks there, `update mini.heading: fontName, fontWeight binding`, unbound. In `pipeline`, `figcraft` and `toghen-target.md`.
+- **`variables` without `--library`, into a file that uses the library of the same tokens, stops in the dry run:** `This file uses a library that has a collection named "mini", …`, exit 1. In `pipeline`, `messages.md` and `toghen-target.md`.
+- The pins and *Checked* rows. `example.md` was not run again and keeps its date: its weights are not affected, and its plan is as it was at 0.1.21.
+
+**Closes:** both findings of the entry before this.

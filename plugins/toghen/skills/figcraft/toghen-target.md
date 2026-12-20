@@ -1,4 +1,4 @@
-# Toghen's FigCraft target, at `@toghen/figma` 0.1.21 (0.1.0 was 7.0.1 before the split)
+# Toghen's FigCraft target, at `@toghen/figma` 0.1.22 (0.1.0 was 7.0.1 before the split)
 
 What `toghen-figma` does when it writes into FigCraft, as an agent needs it to read a run and to know what will be refused. The commands, their order and the CSS and Figma sides are `toghen:pipeline`'s. The authority is Toghen's own `figma/specs.md` (*FigCraft*) and `reference.md` (*Into FigCraft*, *Headless*, *The lock*).
 
@@ -87,7 +87,7 @@ With stamps, a value changed by hand is drift: kept, and reported as `member "<m
 
 - **Variables:** collections, modes added and removed (never the default), the four types, values per mode, aliases, scopes, Web code syntax, renames, deletes.
 - **Styles:**
-  - text styles with family, style, size, line height and letter spacing bound, in the family's face at the token's `fontWeight`, spelled as FigCraft lists it; `Regular`, with a warning, when the family lists none. The weight is not bound: Toghen asks for no such binding, though `style.bind` takes `fontWeight` in 0.20.0;
+  - text styles with family, style, size, line height and letter spacing bound, in the family's face at the token's `fontWeight`, spelled as FigCraft lists it; `Regular`, with a warning, when the family lists none. From 0.1.22 a weight that refers to a token is bound (`style.bind` with `fontWeight`, in FigCraft from 0.19.0, the app included) where the family lists its face and the token has no `fontStyle`. `style.list` then gives FigCraft's own name for the face, `Semi Bold`;
   - effect styles with drop and inner shadows;
   - paint styles with gradients.
 - **Component sets:**
@@ -157,3 +157,4 @@ Up to 0.1.16, each was reported by a consumer's FigCraft run and reproduced with
 | 0.1.19 | A first headless run names its new file as later runs do. `lock`'s dry run says what `lock` would do. A set's step count leaves out the re-layout. An entry lib could not read is named once | `Enabled design/kit.figcraft in "app"` on the first run, not `in "Untitled"`. `Dry run: "app" has 0 updates from design/kit.figcraft waiting; a run would accept them, then write the lock.` An unchanged set prints `Chip: 0 steps · 0 created · 0 updated · 0 deleted`, a first build still `1 step`. `the entry document "/…/tokens/nope.resolver.json" could not be read. ENOENT: no such file or directory` |
 | 0.1.20 | A file of a list of token files that does not load is named once, on lib 0.2.2 | `the entry's token file "/…/tokens/nope.tokens.json" could not be read. ENOENT: no such file or directory`, where 0.1.19 named it three times |
 | 0.1.21 | A headless run passes `--headless` and the folders it may read and write, and needs `figcraft-cli` 0.19.0. A text style takes its family's face at its `fontWeight`, and one whose weight is a reference is written once. A style's field that follows its variable is not drift. One `strokeWeight` or `cornerRadius` lets a layer's own sides or corners go. `--verbose` names the styles a plan writes | Runs against `figcraft-cli` 0.20.0, where before every one stopped. `"mini.type.label.fontWeight" is 500, and "Inter" has no face of that weight listed, so the style is "Regular".` `update mini.type.label: fontSize, fontSize binding`. An effect style stamped before reads as drift once more, until it is written |
+| 0.1.22 | A text style's weight is bound to its variable. A collection name a library has taken stops the plan, the dry run included | `bound.fontWeight` in `style.list`; a style an earlier version wrote is written once more, `update <path>: fontWeight binding`. `This file uses a library that has a collection named "mini", and FigCraft keeps one collection of a name in a file. …`, where the run failed on `a collection named … already exists` after a clean dry run |
