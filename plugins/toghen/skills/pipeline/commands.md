@@ -167,8 +167,10 @@ A FigCraft library and a file that uses it, headless: `design/kit.figcraft` hold
 No script carries `--allow-breaking` or `--overwrite-drift`. A person adds them to one run, after reading its dry run:
 
 ```sh
-pnpm figma:sync -- --allow-breaking
+pnpm figma:sync --allow-breaking
 ```
+
+With npm it is `npm run figma:sync -- --allow-breaking`. pnpm hands a `--` on to the command, and the run ends with `unknown option -- for sync`.
 
 `--prune` in a check is safe: it lists, and fails the check, but removes nothing without `--allow-breaking`. `figcraft:file:quick` answers in seconds once a real run has stamped the fingerprints, and does not look for hand edits; `figcraft:file:check` reads everything, finds hand edits, and fails on a set or artboard whose source is gone.
 
