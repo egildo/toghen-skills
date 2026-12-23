@@ -1,11 +1,11 @@
 # Variables and styles
 
-Part of the `toghen:figma` skill. Pinned to `@figma/plugin-typings` 1.142.0 and Plugin API Update 141; checked 2026-10-23. *Measured* marks what Toghen ran in a real file ([measured behaviour](https://codeberg.org/Toghen/figma/src/branch/main/.reference/figma/measured_behaviour.md)); it holds over the docs where they differ.
+Part of the `toghen:figma` skill. Pinned to `@figma/plugin-typings` 1.143.0 and Plugin API Update 143; checked 2026-12-23. *Measured* marks what Toghen ran in a real file ([measured behaviour](https://codeberg.org/Toghen/figma/src/branch/main/.reference/figma/measured_behaviour.md)); it holds over the docs where they differ.
 
 ## Collections and modes
 
 - `figma.variables.createVariableCollection(name)`, then `createVariable(name, collection, type)`; `addMode(name)`, `renameMode(id, name)`, `removeMode(id)`; `variable.setValueForMode(modeId, value)` ([working with variables](https://developers.figma.com/docs/plugins/working-with-variables/)).
-- Resolved types: `BOOLEAN`, `COLOR`, `FLOAT`, `STRING`, and since Update 133 `EASING` and `TIMING` (typings 1.142.0).
+- Resolved types: `BOOLEAN`, `COLOR`, `FLOAT`, `STRING`, and since Update 133 `EASING` and `TIMING` (typings 1.143.0).
 - *Measured:* a new collection has exactly one mode, `Mode 1`. To make *n* modes, rename that one and add *n − 1*.
 - *Measured:* the default mode is always `modes[0]`. `defaultModeId` and `modes` have no setter, and there is no `setModeOrder`. Removing `modes[0]` promotes the next. **The only safe moment to choose the default is when the collection is created.**
 - *Measured:* the mode cap on a Professional file is 10 (`in addMode: Limited to 10 modes only`). Plans: Professional 10, Organization 20, Enterprise unlimited through extended collections ([plans table](https://help.figma.com/hc/articles/360040328273)). Parse the error softly: another plan or wording must read as "cap unknown", not as a wrong number.
@@ -27,25 +27,26 @@ Part of the `toghen:figma` skill. Pinned to `@figma/plugin-typings` 1.142.0 and 
 ## Scopes
 
 - Scopes decide which pickers offer a variable. They do **not** stop a binding through the API ([variables endpoints](https://developers.figma.com/docs/rest-api/variables-endpoints/) says so; *measured* too: a FLOAT scoped only `CORNER_RADIUS` binds to `paddingLeft`).
-- The list in 1.142.0: `ALL_SCOPES`, `TEXT_CONTENT`, `CORNER_RADIUS`, `WIDTH_HEIGHT`, `GAP`, `ALL_FILLS`, `FRAME_FILL`, `SHAPE_FILL`, `TEXT_FILL`, `STROKE_COLOR`, `STROKE_FLOAT`, `EFFECT_FLOAT`, `EFFECT_COLOR`, `OPACITY`, `COLOR_OPACITY`, `FONT_FAMILY`, `FONT_STYLE`, `FONT_WEIGHT`, `FONT_SIZE`, `LINE_HEIGHT`, `LETTER_SPACING`, `PARAGRAPH_SPACING`, `PARAGRAPH_INDENT`.
+- The list in 1.143.0: `ALL_SCOPES`, `TEXT_CONTENT`, `CORNER_RADIUS`, `WIDTH_HEIGHT`, `GAP`, `ALL_FILLS`, `FRAME_FILL`, `SHAPE_FILL`, `TEXT_FILL`, `STROKE_COLOR`, `STROKE_FLOAT`, `EFFECT_FLOAT`, `EFFECT_COLOR`, `OPACITY`, `COLOR_OPACITY`, `FONT_FAMILY`, `FONT_STYLE`, `FONT_WEIGHT`, `FONT_SIZE`, `LINE_HEIGHT`, `LETTER_SPACING`, `PARAGRAPH_SPACING`, `PARAGRAPH_INDENT`.
 - Figma refuses a scope that does not suit the type (`Invalid scope for this variable type`), `ALL_SCOPES` with another scope, and `ALL_FILLS` with another fill scope.
 - `[]` hides a variable from every picker; it still works as an alias target and a binding.
-- **`COLOR_OPACITY`** (Update 139) puts a FLOAT only in colour-opacity pickers ([update 139](https://developers.figma.com/docs/plugins/updates/2026/09/17/version-1-update-139/)). Its unit is not stated. Toghen refuses it in a declaration until the unit is measured.
+- **`COLOR_OPACITY`** (Update 139) puts a FLOAT only in colour-opacity pickers ([update 139](https://developers.figma.com/docs/plugins/updates/2026/09/17/version-1-update-139/)). It is for the opacity of a colour, a percentage from 0 to 100 ([variables types](https://developers.figma.com/docs/rest-api/variables-types/)). Toghen has not measured it, and figma 0.1.22 refuses the scope in a declaration.
 
 ## Opacity is a percentage
 
 - *Measured by a consumer:* a FLOAT holding `1` bound to a layer's `opacity` reads `0.0099999`: Figma reads the variable as percent. A token's `0.55` must be written as `55`.
-- Composed colours (below) use percent in Figma's own example (`opacity: 60`), though the docs do not say so.
+- *Documented:* the opacity of a composed colour (below) is a percentage from 0 to 100 too ([variables types](https://developers.figma.com/docs/rest-api/variables-types/)).
 
 ## Composed colours (new in Update 139)
 
-- A `COLOR` variable's value may be `{ color, opacity }`: `color` is an RGB(A) value or an alias, `opacity` a number or an alias to a FLOAT; at least one must be an alias (`VariableComposedColor`, typings 1.142.0; [working with variables](https://developers.figma.com/docs/plugins/working-with-variables/)).
+- A `COLOR` variable's value may be `{ color, opacity }`: `color` is an RGB(A) value or an alias, `opacity` a number or an alias to a FLOAT; at least one must be an alias (`VariableComposedColor`, typings 1.143.0; [working with variables](https://developers.figma.com/docs/plugins/working-with-variables/)).
 - This is the first route for a paint's opacity to follow a variable. `setBoundVariableForPaint` still binds `color` only.
 - Not measured by Toghen. The REST `POST` supports it too.
 
 ## Binding fields
 
 - `node.setBoundVariable(field, variable)`; `null` unbinds. Paints, effects and layout grids go through `figma.variables.setBoundVariableForPaint`, `…ForEffect`, `…ForLayoutGrid`, which **return a new object** to assign back into `fills`, `strokes`, `effects` or `layoutGrids` ([working with variables](https://developers.figma.com/docs/plugins/working-with-variables/)).
+- Since Update 143, `null` given to `…ForEffect` or `…ForLayoutGrid` clears the binding of the field it names. Before, it cleared every binding of that effect or grid ([update 143](https://developers.figma.com/docs/plugins/updates/2026/11/18/version-1-update-143/)).
 - *Measured:*
   - A field outside the bindable list throws `Unknown field: '<name>'` (`x`, `rotation`, `strokeAlign`, `blendMode`, `layoutGrow`, `textCase` and others).
   - The type is checked, the scope is not.

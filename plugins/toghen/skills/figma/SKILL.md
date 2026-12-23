@@ -2,11 +2,11 @@
 name: figma
 description: Use when running, planning or debugging a Toghen pipeline into Figma, or when reasoning about what Figma itself allows. Covers which door reaches a file (the Plugin API in an open editor, the REST API, Figma's MCP server and its use_figma tool), who must be present and on which plan, variables and their mode limits, scopes and bindings, styles, components and their properties, slots, shared plugin data where Toghen keeps its stamps, dynamic page loading, libraries (what no API can do), undo, and what can run unattended. Prefers Toghen's measurements over Figma's docs where they disagree. For the pipeline's commands, use toghen:pipeline.
 license: MIT
-compatibility: "Documents Figma Plugin API 1.0.0 (Update 141), @figma/plugin-typings 1.142.0, REST API as of 2026-10-22; checked 23 October 2026"
+compatibility: "Documents Figma Plugin API 1.0.0 (Update 143), @figma/plugin-typings 1.143.0, REST API as of 2026-10-22; checked 23 December 2026"
 metadata:
   documents: figma
-  version: plugin-typings 1.142.0
-  checked: "2026-10-23"
+  version: plugin-typings 1.143.0
+  checked: "2026-12-23"
 allowed-tools: Read, Grep, Glob, Bash, WebFetch
 ---
 
@@ -18,14 +18,14 @@ What an agent must know about Figma itself to run or reason about a pipeline tha
 
 | Thing | Version | Date | Source |
 |---|---|---|---|
-| Plugin API (manifest `api`) | `1.0.0`, latest entry Update 141 | 2026-10-15 | [plugin updates](https://developers.figma.com/docs/plugins/updates/) |
-| `@figma/plugin-typings` | 1.142.0 (Toghen builds against ^1.142.0) | 2026-10-16 | npm `@figma/plugin-typings` |
+| Plugin API (manifest `api`) | `1.0.0`, latest entry Update 143 | 2026-11-18 | [plugin updates](https://developers.figma.com/docs/plugins/updates/) |
+| `@figma/plugin-typings` | 1.143.0 (figma 0.1.22 builds against ^1.142.0) | 2026-11-19 | npm `@figma/plugin-typings` |
 | REST API | `/v1` and `/v2` endpoints, changelog to 2026-10-22 | 2026-10-22 | [REST changelog](https://developers.figma.com/docs/rest-api/changelog/) |
-| REST OpenAPI spec | `@figma/rest-api-spec` 0.46.0 | 2026-10-22 | npm `@figma/rest-api-spec` |
-| Figma MCP server | unversioned; `use_figma` beta since 2026-03-24 | read 2026-10-23 | [tools and prompts](https://developers.figma.com/docs/figma-mcp-server/tools-and-prompts/) |
+| REST OpenAPI spec | `@figma/rest-api-spec` 0.47.0 | 2026-10-30 | npm `@figma/rest-api-spec` |
+| Figma MCP server | unversioned; `use_figma` beta since 2026-03-24 | read 2026-12-23 | [tools and prompts](https://developers.figma.com/docs/figma-mcp-server/tools-and-prompts/) |
 | Toghen's measurements | `measured_behaviour.md`, sections 1 to 15 | 2026-08-03 to 2026-10-22 | [measured behaviour](https://codeberg.org/Toghen/figma/src/branch/main/.reference/figma/measured_behaviour.md) |
 
-Checked on 23 October 2026. If Figma has published an update since, check its entry in the plugin updates list before trusting a detail below.
+Checked on 23 December 2026. If Figma has published an update since, check its entry in the plugin updates list before trusting a detail below. Update 142 brings 3D transforms, in beta (`transform3d`, `transformOrigin`, `scene3d`); Toghen writes none ([update 142](https://developers.figma.com/docs/plugins/updates/2026/11/12/version-1-update-142/)).
 
 **Which source wins.** Where Toghen measured something in a real file, the measurement holds over the docs, and this skill says so. Where Figma documented something Toghen has not measured, the docs hold, marked *documented*.
 
@@ -136,7 +136,7 @@ Under `dynamic-page`, only the current page is loaded ([accessing the document](
 | `triggerUndo` | reverts to last commit | reverted past it, 5 of 6 trials | the measurement |
 | Whole-document search | `loadAsync` per page is the dynamic-page route | plugin still needs `loadAllPagesAsync` for document-wide `findAllWithCriteria`; `use_figma` does not | the measurement: search per page |
 | Style publish status | every style has `getPublishStatusAsync` (typings) | absent at runtime | the measurement |
-| Slot wiring key | guide: `slotContentId`; typings 1.142.0 and the `SlotNode` page: not listed | `slotContentId` is what Figma uses | the guide and the measurement |
+| Slot wiring key | guide: `slotContentId`; typings 1.143.0 and the `SlotNode` page: not listed | `slotContentId` is what Figma uses | the guide and the measurement |
 | `layoutWrap` on a vertical frame | allowed since Update 140 | accepted, measured before the docs said so | both agree now |
 | Pattern fills | settable with `setFillsAsync` since Update 123 | an older note said they cannot be set | the docs; the note is stale |
 | Mode limits | Professional 10, Organization 20 | 10 on Professional, measured | both; Toghen uses 10 everywhere |
