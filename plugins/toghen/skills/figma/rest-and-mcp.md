@@ -1,6 +1,6 @@
 # The REST API and Figma's MCP server
 
-Part of the `toghen:figma` skill. REST as of its changelog of 2026-10-22; MCP server pages read 2026-10-23. *Measured* marks what Toghen ran ([measured behaviour](https://codeberg.org/Toghen/figma/src/branch/main/.reference/figma/measured_behaviour.md), section 8).
+Part of the `toghen:figma` skill. REST as of its changelog of 2026-10-22; MCP server pages read 2026-12-23. *Measured* marks what Toghen ran ([measured behaviour](https://codeberg.org/Toghen/figma/src/branch/main/.reference/figma/measured_behaviour.md), section 8).
 
 ## REST: what it can and cannot do
 
@@ -36,15 +36,15 @@ From [variables endpoints](https://developers.figma.com/docs/rest-api/variables-
 
 From [rate limits](https://developers.figma.com/docs/rest-api/rate-limits/), in force since 2025-11-17; per minute unless noted:
 
-| Tier | View or Collab seat, any plan | Dev or Full, Starter | Professional | Organization |
+| Tier | View or Collab seat, or any seat on Starter | Dev or Full, Professional | Organization | Enterprise |
 |---|---|---|---|---|
 | 1 (files, images) | 20 per month | 10 | 15 | 20 |
 | 2 (variables GET, webhooks, comments) | 5 | 25 | 50 | 100 |
 | 3 (components, styles, metadata, variables POST) | 10 | 50 | 100 | 150 |
 
-- The Enterprise column was not legible in the source. Limits follow the plan of the file requested, not only the caller's seat.
+- Limits follow the plan of the file requested, not only the caller's seat. A file in a Starter plan has the first column's limits whatever the seat; the page's own example says 6 reads a month there, its table 20.
 - A 429 carries `Retry-After` (seconds), `X-Figma-Plan-Tier`, `X-Figma-Rate-Limit-Type`, `X-Figma-Upgrade-Link`. Honour `Retry-After`.
-- A View or Collab seat gets 20 file reads a **month**. A pipeline token must belong to a Dev or Full seat.
+- The first column is 20 file reads a **month**. So a pipeline's file must be in a paid plan, and a personal token must belong to a Dev or Full seat of that plan. A plan access token is counted by itself.
 
 ### Tokens and scopes
 
@@ -65,10 +65,10 @@ From [webhooks](https://developers.figma.com/docs/rest-api/webhooks/) and [webho
 
 ### Two servers
 
-From [get started](https://help.figma.com/hc/en-us/articles/39216419318551-Get-started-with-the-Figma-MCP-server) and [MCP server](https://developers.figma.com/docs/figma-mcp-server/):
+From [MCP server](https://developers.figma.com/docs/figma-mcp-server/), [tools and prompts](https://developers.figma.com/docs/figma-mcp-server/tools-and-prompts/) and [the desktop server](https://developers.figma.com/docs/figma-mcp-server/local-server-installation/):
 
 - **Remote**, `https://mcp.figma.com/mcp`: recommended; no desktop app needed; sign in with a Figma account; the full tool set, writing included.
-- **Desktop**, `http://127.0.0.1:3845/mcp`: enabled in the desktop app, in Dev Mode with nothing selected; a Dev or Full seat on a paid plan; read tools only (`get_screenshot`, `get_design_context`, `get_metadata`, `get_figjam`, `get_variable_defs`, `get_code_connect_map`, `add_code_connect_map`, prompt `create_design_system_rules`).
+- **Desktop**, `http://127.0.0.1:3845/mcp`: enabled in the desktop app, in Dev Mode with nothing selected; a Dev or Full seat on a paid plan; no writing to the canvas. Its tools: `get_screenshot`, `get_design_context`, `get_metadata`, `get_figjam`, `get_variable_defs`, `get_motion_context`, `get_shader`, `list_shaders`, and Code Connect's `get_code_connect_map`, `get_code_connect_suggestions`, `add_code_connect_map`, `send_code_connect_mappings`; the prompt `create_design_system_rules`.
 
 ### Tools that matter for a tokens pipeline
 
@@ -85,12 +85,13 @@ From [tools and prompts](https://developers.figma.com/docs/figma-mcp-server/tool
 | `create_new_file` | a blank file in your drafts | remote |
 | `whoami` | your identity, plans, seats | remote |
 
-The connector may also require a `create_session` call before file tools. That tool is not on Figma's tools page as of 2026-10-23; follow the connector's own instructions.
+The connector may also require a `create_session` call before file tools. That tool is not on Figma's tools page as of 2026-12-23; follow the connector's own instructions.
 
 ### `use_figma`
 
-- Beta since 2026-03-24, free during the beta, to become usage-based paid. Professional, Education, Organization or Enterprise; edit access; a Full seat to write outside your drafts ([write to canvas](https://developers.figma.com/docs/figma-mcp-server/write-to-canvas/)).
-- *Documented:* output up to 20 KB per call; cannot add new images (use `upload_assets`); fonts must be uploaded to the Figma account; test on a duplicate or draft. Figma's `figma-use` skill is advised before calling it.
+- Beta since 2026-03-24, free during the beta, to become usage-based paid; a Full seat to write outside your drafts ([MCP FAQ](https://help.figma.com/hc/en-us/articles/39252411778583-Figma-MCP-server-FAQs)). Professional, Education, Organization or Enterprise; edit access ([write to canvas](https://developers.figma.com/docs/figma-mcp-server/write-to-canvas/)).
+- *Documented:* output up to 48,000 bytes per call on the write-to-canvas page, 20 KB in the FAQ, both read on 23 December 2026. Toghen measured 20 kB (below): plan for that until it is measured again.
+- *Documented:* it cannot add new images (use `upload_assets`); fonts must be uploaded to the Figma account; test on a duplicate or draft. Figma's `figma-use` skill is advised before calling it.
 - *Measured:*
   - The code is limited to 50,000 characters; a longer script is refused before it runs.
   - A return value is cut at about 20 kB: summarise large reports.
@@ -110,6 +111,7 @@ From [rate limits and access](https://developers.figma.com/docs/figma-mcp-server
 | Seat | Starter | Professional, Education | Organization | Enterprise |
 |---|---|---|---|---|
 | View, Collab | 20 per month | 20 per month | 20 per month | 20 per month |
-| Dev, Full | not listed | 200 per day, 10 per minute | 200 per day, 15 per minute | 600 per day, 20 per minute |
+| Dev | not listed | 200 per day | 200 per day | 600 per day |
+| Full | not listed | 5,000 per day | 7,500 per day | 10,000 per day |
 
-Exempt: `add_code_connect_map`, `create_new_file`, `generate_figma_design`, `whoami`. `use_figma` is not named either way.
+No limit per minute is given. Exempt: some tools, those that write to Figma files among them. The page names `add_code_connect_map`, `create_new_file`, `generate_figma_design`, `send_feedback` and `whoami`; it does not name `use_figma`, which writes.

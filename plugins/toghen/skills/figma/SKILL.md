@@ -48,7 +48,7 @@ Read the one the task needs:
 | Shared plugin data | read and write | read, with `plugin_data=shared` | through `use_figma` |
 | Unattended (CI) | no | yes | no (a person's session, beta, rate limited) |
 
-Sources: [how plugins run](https://developers.figma.com/docs/plugins/how-plugins-run/), [file endpoints](https://developers.figma.com/docs/rest-api/file-endpoints/), [variables endpoints](https://developers.figma.com/docs/rest-api/variables-endpoints/), [MCP server](https://developers.figma.com/docs/figma-mcp-server/), [get started with MCP](https://help.figma.com/hc/en-us/articles/39216419318551-Get-started-with-the-Figma-MCP-server).
+Sources: [how plugins run](https://developers.figma.com/docs/plugins/how-plugins-run/), [file endpoints](https://developers.figma.com/docs/rest-api/file-endpoints/), [variables endpoints](https://developers.figma.com/docs/rest-api/variables-endpoints/), [MCP server](https://developers.figma.com/docs/figma-mcp-server/).
 
 This is why Toghen's command line has no Figma sign-in: no credential lets an outside process build a component set. Toghen reaches a file through its own plugin, open in the editor, with the command line talking to the plugin's UI over a localhost socket. The person who opened the plugin is the authentication.
 
@@ -60,7 +60,7 @@ This is why Toghen's command line has no Figma sign-in: no credential lets an ou
 - **Variables REST API:** "full members of Enterprise orgs" for every endpoint, reads included ([variables endpoints](https://developers.figma.com/docs/rest-api/variables-endpoints/)).
 - **Libraries** (publish components, styles, variables): Professional and up ([plans table](https://help.figma.com/hc/articles/360040328273)).
 - **Extended collections:** Enterprise ([working with variables](https://developers.figma.com/docs/plugins/working-with-variables/)).
-- **MCP canvas writing:** Professional, Education, Organization or Enterprise; a Full seat to write outside your drafts; edit access to the file ([write to canvas](https://developers.figma.com/docs/figma-mcp-server/write-to-canvas/)).
+- **MCP canvas writing:** Professional, Education, Organization or Enterprise, and edit access to the file ([write to canvas](https://developers.figma.com/docs/figma-mcp-server/write-to-canvas/)); a Full seat to write outside your drafts ([MCP FAQ](https://help.figma.com/hc/en-us/articles/39252411778583-Figma-MCP-server-FAQs)).
 
 ## The plugin's manifest
 
@@ -122,7 +122,7 @@ Under `dynamic-page`, only the current page is loaded ([accessing the document](
 
 ## Automation limits
 
-- **Nothing writes a Figma canvas unattended.** The Plugin API needs an open editor and a person who launched the plugin. `use_figma` needs a person's signed-in MCP client and is beta, to become usage-based paid ([write to canvas](https://developers.figma.com/docs/figma-mcp-server/write-to-canvas/)).
+- **Nothing writes a Figma canvas unattended.** The Plugin API needs an open editor and a person who launched the plugin. `use_figma` needs a person's signed-in MCP client and is beta, to become usage-based paid ([MCP FAQ](https://help.figma.com/hc/en-us/articles/39252411778583-Figma-MCP-server-FAQs)).
 - **REST is the only unattended door**, and it reads only, except the Enterprise variables `POST`. A CI job can read a file, render images, read shared plugin data (stamps) and receive webhooks.
 - **Webhooks:** `LIBRARY_PUBLISH` lists the components, styles and variables created, modified and deleted; `FILE_UPDATE` fires within 30 minutes of editing inactivity ([webhook events](https://developers.figma.com/docs/rest-api/webhooks-events/)). A CI job can react to a publish without polling.
 - **Personal access tokens last at most 90 days**; plan access tokens (Organization, Enterprise) are not tied to a person ([REST changelog](https://developers.figma.com/docs/rest-api/changelog/)). A pipeline secret expires; plan for it.
