@@ -281,7 +281,7 @@ Never add either flag to make a run pass. Never put either in a default npm scri
 
 | Command | 0 | 1 | Other |
 |---|---|---|---|
-| `toghen-figma variables \| components \| sync` | Every step succeeded. A dry run with breaking steps listed still exits 0 | A check failed; component files name each other in a cycle; a plan stopped; a breaking step was refused; Figma or FigCraft refused a write; the plugin went away; a component was not built; a headless save failed | — |
+| `toghen-figma variables \| components \| sync` | Every step succeeded. A dry run with breaking steps listed still exits 0, but for `--prune` | A check failed; a dry run with `--prune` listed a set or artboard with no source; component files name each other in a cycle; a plan stopped; a breaking step was refused; Figma or FigCraft refused a write; the plugin went away; a component was not built; a headless save failed | — |
 | `toghen-figma check`, `members` | No file has an error (warnings do not count) | A file has an error, or cannot be read | — |
 | `toghen-query` one query | An answer, `help` included; a `check` that lists only collisions | An `error: …`, a `css` path that names no token among them, a usage error, an unknown command, an `across` with a row the core threw for, a `check` with `incomplete`, `holes`, `non-factorable`, `same-css-name` or `unresolvable` entries; a replayed `--session` that differs | 2: the document did not load. The prompt always exits 0 |
 
@@ -409,7 +409,7 @@ A component **set** that Toghen did not make, with the name of a component file,
    - `toghen-query check` passes with collisions listed.
    - `check` cannot see the Figma file.
    - A failed component does not stop the others.
-   - A dry run exits 0 with breaking steps listed.
+   - A dry run exits 0 with breaking steps listed, but for a set or artboard `--prune` lists.
 10. **Expecting FigCraft to match Figma.** Figma keys, preferred values by `key=` and `textTruncation` are refused, a `--library` run publishes and accepts where Figma needs a person, a library collection's mode is pinned in FigCraft and refused in Figma, and some fields are trusted, not read. Run one program per instance. Headless, nothing is saved unless the run completes.
 
 Close behind:

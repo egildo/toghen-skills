@@ -60,7 +60,7 @@ Each problem is `<file>:<line>:<column> <message>`; a warning is `<file>:<line>:
 | `component tokens="{nothing}" names no token and no group of the design system` | Fix the group |
 | `FRAME "Face" fills the width of FRAME "Chip", which hugs it: a frame cannot hug children that only fill it; give "Chip" a fixed width, or a child a width of its own` (or `height`; several children: `FRAME "A", FRAME "B" fill …`) | A hugging frame whose every child in its flow fills it has nothing to size it by, and never settles in FigCraft. Do as it says |
 | `VARIANT "State" takes its values from the modifier "state", which the design system does not have` | Remove the `(modifier)` axis; states are parts (`figma/guide.md`, *Move a component file off state modifiers*) |
-| `… is not one Figma gets` | A context left out of `figma.include` is named in an axis, a guard, `exclude` or `modes` |
+| `… "dark" is a context of the modifier "theme" that Figma does not get, since its figma.include leaves it out` | A context left out of `figma.include` is named in an axis, a guard, `exclude` or `modes` |
 | `breaking: "<name>" (<id>) is a member outside any set, left by an earlier run; it is removed with --allow-breaking.` | A stray. Stops a real run without `--allow-breaking`; the person decides |
 | `breaking: the set "<n>" (<id>) on page "<p>" has no source: no file in the run declares component "<n>"; it is removed with --allow-breaking.` (or `the artboard …`, `declares artboard …`) | `--prune` only: its file is gone. Stops a real run without `--allow-breaking`; a dry run lists it and exits 1. If the file was only left out of this run, add it back |
 | `one set or artboard has no source; a run with --prune and --allow-breaking removes it.` / `N sets and artboards have no source; …` (exit 1) | The end of a `--prune` dry run that listed any. The person decides |
@@ -100,8 +100,8 @@ A component that cannot run prints `<file>: was not planned: <headline>` or `<fi
 
 | Problem | Do |
 |---|---|
-| `token {space.xl} names no variable in this file: looked for "space/xl"; run the variable sync first` | Run `sync`. Also the sign of a `layout=parts` file after a split run, or `components` without `--resolver` |
-| `token {x} is ambiguous, 2 variables in this file are named "x/y"` | Two base collections (a changed `--collection`) or a hand-made duplicate. A person removes one |
+| `token {space.xl} (line N) names no variable: looked for "space/xl" in "<collection>", …`, or `looked for no collection` in a file that has none | Run `sync`. Also the sign of a `layout=parts` file after a split run, or `components` without `--resolver` |
+| `token {x} (line N) is ambiguous, it matches <collection>: "x/y"; <collection>: "x/y"; …` | Two base collections (a changed `--collection`) or a hand-made duplicate. A person removes one |
 | `component "Icon" (line N) is not in this file` | No file of the run defines it, and the file does not hold it: create or import it first, or add its component file to the run |
 | `modes <collection>=<mode> (line N): a library collection's mode ("<collection>" in library "<library>") is not measured in Figma yet; pin it on FigCraft, or use a local collection` | Figma does not pin a `--use` library's collection yet. Pin it in FigCraft, or use a local collection |
 | `modes <collection>=<mode> (line N): no local variable collection named "<collection>" (this file has …), and no library is declared` | Fix the name, or `--use` the library that holds it |
@@ -115,11 +115,11 @@ A component that cannot run prints `<file>: was not planned: <headline>` or `<fi
 | Line | Meaning |
 |---|---|
 | `pending: token {space.xl} (line 12): the variable sync would create "space/xl"` | Expected in a dry run |
-| `pending: modes state=rest: the variable sync would create it` | A `modes` line pins a mode the variable sync of this run would create | Expected in a first dry run |
+| `pending: modes state=rest: the variable sync would create it` | A `modes` line pins a mode the variable sync of this run would create. Expected in a first dry run |
 | `pending: component "Chip" (line N): a file earlier in this run would create it; the properties and slots of instances of "Chip" are checked when it is built` | Expected in a first dry run; the real run checks the rest |
 | `left: member "<m>", layer "<address>": "paddingTop" was changed in Figma since Toghen wrote it, and was left as it is; pass --overwrite-drift to write the file's value` | Drift on a component or artboard field. The wording says Figma in FigCraft runs too. With `--overwrite-drift` it is a `warning:` line ending `; the file's value is written over it` |
 | `left: … is a copy of Toghen's …, left alone` | A person's duplicate; never touched |
-| `left: FRAME "Chip" tokens="{chip}": "color" has no field on this layer in Figma, skipped` | A key of a `tokens` group that this layer has no field for; every report note prints as `left:` | Informational. Bind the key on the layer that holds the field |
+| `left: FRAME "Chip" tokens="{chip}": "color" has no field on this layer in Figma, skipped` | A key of a `tokens` group that this layer has no field for; every report note prints as `left:`. Informational: bind the key on the layer that holds the field |
 | `removed "<x>" (<id>)`, `moved "Chip" to <x>, <y>`, `note: …` | The end of the run: strays removed, sets restacked |
 | `note: page "<p>": a run would restack "<a>", "<b>"` / `note: page "<p>": "<h>" was moved by hand and would be left where it is` | A dry run: the sets the restack would move at today's sizes, with no positions. With nothing to move, no line. A set the run makes larger can push others it does not name |
 | `removed the set "<n>" (<id>) from page "<p>"` (or `the artboard`), `note: page "<p>" holds nothing now; it is left as it is` | The end of a `--prune --allow-breaking` run. The page is the person's to delete |
