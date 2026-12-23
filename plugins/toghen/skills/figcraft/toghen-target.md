@@ -15,6 +15,7 @@ Both go on `variables`, `components` and `sync`, and on `lock`. They exclude eac
   - It pins that file for every batch: its tab's index, and the file by the `id` `doc.list` gives it, or by its name and path where it gives none.
   - If the file leaves its tab, the operation stops with `FigCraft no longer has "<file>" at the tab it was in …`, and every later request is refused before it is sent.
   - Nothing answering on the port is exit 1: `Nothing answered on 127.0.0.1:<port>: … Start FigCraft with --control <port>.`
+  - FigCraft 0.19.0 and later want a control token with the first request, and figma 0.1.22 and earlier send none: exit 1, `FigCraft closed the connection`, nothing written. Run headless instead.
 - **Headless**, the run prints `Writing into <path> headless, with figcraft-cli <version>.`
   - On success it ends with `Saved <path>.`
   - A run that stopped partway saves nothing and says `<path> was not saved: the run did not complete.` The file on disk is as it was.
@@ -59,7 +60,7 @@ Both go on `variables`, `components` and `sync`, and on `lock`. They exclude eac
 - **Keys** are `<library id>:<asset id>`. A component file's `(key)` is accepted only in that form. Imports go by `library.import` and `library.importVariable`; a library style is applied with `library.applyStyle`. A dry run imports nothing.
 - **The relink.** A component the library made again is a new asset, not an update, so the target keeps the old copy. The next `--use` run swaps every instance Toghen made (`swap <layer>` in an artboard's plan, a dry run included) by `instance.swap`. A person's instances, which carry no stamp, are left. FigCraft's `library.swap`, which would move the person's too, is not used.
 - **The library's own stamps travel** onto its copies and onto every instance in the target. Toghen never takes them for the target's.
-- **A library collection's mode.** A `modes` line naming a collection no local one is named after is looked for among the `--use` libraries, as the one whose variables' ids in the lock begin with `<collection>/`. Found in the file and in a library, or in two libraries, it stops the build naming each. It is written by `library.setVariableMode {library, collection, mode, ids}`, which copies the collection in, linked and read-only, and checks the mode's name; FigCraft's refusal comes back as its own message, then `; this batch pinned a library collection's mode at <what>`. It is kept in `toghen.unreported` as `library:<library>/<collection>`, so a second run compares it and writes nothing. A dry run needs the library locked first. **Not yet run against a real FigCraft:** the parameters come from the 0.9.0 command list, the same in 0.18.1's, and the refusal's wording is not measured.
+- **A library collection's mode.** A `modes` line naming a collection no local one is named after is looked for among the `--use` libraries, as the one whose variables' ids in the lock begin with `<collection>/`. Found in the file and in a library, or in two libraries, it stops the build naming each. It is written by `library.setVariableMode {library, collection, mode, ids}`, which copies the collection in, linked and read-only, and checks the mode's name; FigCraft's refusal comes back as its own message, then `; this batch pinned a library collection's mode at <what>`. It is kept in `toghen.unreported` as `library:<library>/<collection>`, so a second run compares it and writes nothing. A dry run needs the library locked first, and does not check the mode's name. Run headless with figma 0.1.22 against `figcraft-cli` 0.20.0 and 0.21.0 on 23 December 2026: the first run builds the artboard, the second says `0 steps`, and a mode the collection lacks stops the real run, exit 1, with nothing saved: ``invalid parameters for `library.setVariableMode`: step 6: no such mode; this batch pinned a library collection's mode at modes theme=dusk (line 4)``.
 - **Not built:** team libraries (`library.publishToServer`, share links), a library's extended collections.
 
 ## The stamps
@@ -70,12 +71,11 @@ A stamp is what Toghen wrote, kept on what it wrote, so the next run can tell a 
   - The divider is found by its data, not its name. A dry run never makes it.
   - The record is written once, at the end of a run or when a run fails partway, as one undo step labelled *Toghen stamps*, and only when the run stamped something.
 - **Layers keep their own stamp** in their layer data, under `toghen.stamp`.
-- **What FigCraft keeps without reporting** is kept beside the stamp, under `toghen.unreported`, as the file declares it. A hand change to these is not seen:
-  - property wiring and frame modes, a library collection's mode included;
-  - normal against pass-through, corner smoothing, a line's cap, maximum lines, paragraph spacing and indent;
-  - constraints where FigCraft leaves them out;
-  - an exposed instance;
-  - on a set, a slot property's description and settings, which FigCraft's slots do not hold.
+- **What FigCraft does not report, or did not when the target was built,** is kept beside the stamp, under `toghen.unreported`, as the file declares it. figma 0.1.22 does not see a hand change to these:
+  - property wiring, frame modes (a library collection's included), a line's cap and an exposed instance, which `node.get` reports, measured on 0.20.0 and 0.21.0;
+  - normal against pass-through, corner smoothing, and constraints where FigCraft leaves them out;
+  - maximum lines, paragraph spacing and indent set back to nothing, which `node.get` leaves out. A change to another value is drift;
+  - on a set, a slot property's description and settings. The slots of 0.20.0 hold neither.
 - **Reused ids.** Since variable and style ids are reused, each record entry notes what it was written on. An entry that no longer matches its object is dropped.
 - **A lost record** (the divider deleted, the *Toghen stamps* step undone, a killed run) makes the next run a first run. That run adopts existing objects by name and stamps them.
 

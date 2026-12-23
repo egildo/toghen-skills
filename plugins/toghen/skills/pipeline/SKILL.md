@@ -110,7 +110,7 @@ Why:
 |---|---|---|---|
 | **Checks, no target** | `toghen-figma check …`, `toghen-figma members …`, `toghen-query --doc … check`, the CSS build | Nothing | Yes |
 | **Figma, paired** | `toghen-figma variables \| components \| sync …` | Figma desktop; the target file open; the Toghen plugin running in it; paired; port 3055 free; every `--page` existing | No |
-| **FigCraft, live** | the same, with `--figcraft <port>` | FigCraft started with `--control <port>`; the target file shown in its front window; every `--page` existing; nobody else driving that instance | No |
+| **FigCraft, live** | the same, with `--figcraft <port>` | Not with figma 0.1.22 and FigCraft 0.19.0 or later: see below. FigCraft started with `--control <port>`; the target file shown in its front window; every `--page` existing; nobody else driving that instance | No |
 | **FigCraft, headless** | the same, with `--figcraft-file <path.figcraft>` | `figcraft-cli` ≥ 0.19.0 with figma ≥ 0.1.21; the folder of the path existing | Yes |
 
 ### Checks, no target
@@ -144,6 +144,8 @@ toghen-figma sync tokens/mini.resolver.json components/*.component.kdl --page Co
 The first run needs a person to pair. See *Pairing without blocking*.
 
 ### FigCraft, live
+
+**figma 0.1.22 and earlier cannot do this against FigCraft 0.19.0 or later.** They send no control token, which FigCraft then asks for: the run stops, exit 1, with `FigCraft closed the connection` and nothing written. Run headless instead.
 
 ```sh
 open -n -a FigCraft --args --control 7979     # a new instance; elsewhere than macOS: figcraft --control 7979
@@ -190,7 +192,7 @@ FigCraft also has these known differences:
 
 - From figma 0.1.22 a text style's weight is bound there too, when it refers to a token, so a change of the variable shows in the app at once. FigCraft then names the face its own way, `Semi Bold` where the family lists `SemiBold`: no drift. Where the family has no face of that weight, or the token names a `fontStyle`, the face is written and not bound.
 - FigCraft keeps one collection of a name in a file, a library's included. `variables` or `sync` without `--library`, into a file that uses the library of the same tokens, stops before writing. Name the library with `--library`.
-- It keeps some fields without reporting them, so Toghen keeps its own copy beside the stamp and reads that wherever FigCraft reports nothing: a layer's wiring to a property, a frame's pinned modes, corner smoothing, a line's cap, maximum lines, paragraph spacing and indent, an exposed instance, and a slot's description and settings. Blend mode and constraints are reported, except normal against pass-through and the constraints FigCraft leaves out. A hand change to what is not reported is not seen.
+- Toghen keeps its own copy of some fields beside the stamp, and figma 0.1.22 does not see a hand change to them: a layer's wiring to a property, a frame's pinned modes, a line's cap, an exposed instance (FigCraft 0.20.0 reports these four, and Toghen does not read them yet); corner smoothing, normal against pass-through, the constraints FigCraft leaves out, and a slot's description and settings, which it does not report; and maximum lines, paragraph spacing or indent set back to nothing.
 
 The list is `refuses` and `BUILT` in `figma/cli/figcraftApply.ts`, and `figma/specs.md` (*FigCraft*).
 
@@ -350,7 +352,7 @@ toghen-figma components docs/chip.artboard.kdl --resolver tokens/mini.resolver.j
 - `--use` and `--library` together are refused.
 
 **A library collection's mode.** A component's or artboard's `modes` may name a collection of a `--use` library: one whose variables' ids in the lock begin with its name. Found in the file and in a library, or in two libraries, it stops the build naming each.
-- FigCraft pins it with `library.setVariableMode`, which copies the collection in and checks the mode's name, and a second run compares it. A dry run resolves through the lock as it is, so lock the library before one. Not yet run against a real FigCraft: the command's parameters come from FigCraft's command list, and its refusal's wording is not measured.
+- FigCraft pins it with `library.setVariableMode`, which copies the collection in and checks the mode's name, and a second run compares it. A dry run resolves through the lock as it is, so lock the library before one. A mode the collection lacks passes the dry run, and stops the real run with FigCraft's `no such mode`. Measured headless on 0.20.0 and 0.21.0.
 - **Figma does not do it yet.** It refuses the pin, in a dry run as in a real one, until the desktop app measures it: `modes <collection>=<mode> (line <n>): a library collection's mode ("<collection>" in library "<library>") is not measured in Figma yet; pin it on FigCraft, or use a local collection`.
 
 **Preferred values by name.** `preferred COMPONENT name="…"` and `preferred COMPONENT_SET name="…"`, beside `key=`, resolve like an instance swap's default (the file, or a declared library). FigCraft writes them as ids. Figma keeps `key=` and refuses `name=` by name until it is measured in the desktop app.

@@ -130,6 +130,7 @@ A component that cannot run prints `<file>: was not planned: <headline>` or `<fi
 |---|---|---|
 | `Writing into "<file>" in FigCraft on port <port>.` | Live: the pinned target | Check it is the right file |
 | `Nothing answered on 127.0.0.1:<port>: …. Start FigCraft with --control <port>.` **stops** | | Start FigCraft with the port; wait for it |
+| `FigCraft closed the connection` (exit 1) | Live, as the run starts: figma 0.1.22 and earlier send no control token, and FigCraft 0.19.0 and later end the connection. Nothing is written | Run headless |
 | `FigCraft shows no file: open the file to sync into, then run again.` **stops** | | Show the target file |
 | `FigCraft no longer has "<file>" at the tab it was in (a tab before it closed?): nothing more is written, and the step before this may have gone to "<other>".` **stops** | | Undo that step in the other file |
 | `Writing into <path> headless, with figcraft-cli <version>.` | Headless start | |
@@ -155,7 +156,7 @@ A component that cannot run prints `<file>: was not planned: <headline>` or `<fi
 | `FigCraft target: an effect of <type> is not translated.` / `FigCraft target: a paint style of <type> is not translated.` | Only shadows and gradients | |
 | `The default mode "<m>" of collection "<c>" is never deleted.` | | |
 | `The stamps were not written into FigCraft: …. The next run adopts what this one wrote by name.` | | Rerun |
-| FigCraft's own message, then `; this batch pinned a library collection's mode at <what>` | FigCraft refused a `--use` library collection's mode, such as a mode the collection lacks | Fix the `modes` line it names |
+| FigCraft's own message, then `; this batch pinned a library collection's mode at <what>` | FigCraft refused a `--use` library collection's mode. `… no such mode` is one the collection lacks, which a dry run does not find | Fix the `modes` line it names |
 
 ## Libraries
 

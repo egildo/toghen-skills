@@ -245,6 +245,8 @@ What the file should hold afterwards:
 
 ### C. FigCraft, live
 
+Not with figma 0.1.22 against FigCraft 0.19.0 or later (`SKILL.md`, *FigCraft, live*); D works with both.
+
 ```sh
 open -n -a FigCraft --args --control 7979
 for i in $(seq 60); do nc -z 127.0.0.1 7979 && break; sleep 1; done   # a minute at most
