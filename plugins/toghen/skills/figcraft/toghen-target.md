@@ -123,7 +123,6 @@ The FigCraft target also refuses the operations that bind layers by convention o
 
 Not written, without a refusal:
 - **A property's description:** FigCraft's properties have none.
-- **A text style's weight bound to a token:** FigCraft binds no weight. The weight is written into the font style, and the style is planned as an update on every run.
 
 ## Reading a run's result in FigCraft
 

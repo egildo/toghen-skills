@@ -180,7 +180,7 @@ FigCraft unhooks a variable when a plain value is written to the bound field, so
 - a text or boolean property whose default is a token;
 - any field outside the built table.
 
-The variables run also refuses to bind layers by convention (`Binding layers is not built for FigCraft yet`). `--library`, `--use` or `lock` given anything but a `.figcraft` file is an argument error before anything runs. Not written, without a refusal: a property's description, and a text style's font weight bound to a token (FigCraft binds no weight, so that style is planned again on every run).
+The variables run also refuses to bind layers by convention (`Binding layers is not built for FigCraft yet`). `--library`, `--use` or `lock` given anything but a `.figcraft` file is an argument error before anything runs. Not written, without a refusal: a property's description.
 
 [toghen-target.md](toghen-target.md) has every message, the table of what is built, and the reasons.
 
