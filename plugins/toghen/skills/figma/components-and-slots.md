@@ -63,7 +63,7 @@ From [component properties](https://developers.figma.com/docs/plugins/working-wi
 
 - `instance.componentProperties` reads; `instance.setProperties({ id: value })` writes. `removeOverrides()` replaces the deprecated `resetOverrides()` (Update 120) ([component properties](https://developers.figma.com/docs/plugins/working-with-component-properties/), [update 120](https://developers.figma.com/docs/plugins/updates/2025/11/06/version-1-update-120/)).
 - `instance.getMainComponentAsync()` reads the main component; under dynamic-page, `instance.mainComponent` is write-only (typings 1.143.0).
-- *Not measured in Figma:* what a variant switch does to a size written on an instance, and what binding a `width` or `height` does to a `HUG` axis. Toghen writes an instance's sizing after its properties and again after a switch, in both targets, and its `check` refuses two things: a bound size beside `HUG`, `FILL` or a text's `textAutoResize` on that axis, and a frame that hugs an axis every child in its flow fills. What FigCraft does with them is measured, and is in `toghen:figcraft`.
+- *Not measured in Figma:* what a variant switch does to a size written on an instance, and what binding a `width` or `height` does to a `HUG` axis. Toghen writes an instance's sizing after its properties and again after a switch, in both targets, and its `check` refuses two things: a size, bound or literal, beside `HUG`, `FILL` or a text's `textAutoResize` on that axis, and a frame that hugs an axis every child in its flow fills. What FigCraft does with them is measured, and is in `toghen:figcraft`.
 
 ## Nested instances: no pass-through
 

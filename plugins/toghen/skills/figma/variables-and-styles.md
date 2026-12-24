@@ -5,7 +5,7 @@ Part of the `toghen:figma` skill. Pinned to `@figma/plugin-typings` 1.143.0 and 
 ## Collections and modes
 
 - `figma.variables.createVariableCollection(name)`, then `createVariable(name, collection, type)`; `addMode(name)`, `renameMode(id, name)`, `removeMode(id)`; `variable.setValueForMode(modeId, value)` ([working with variables](https://developers.figma.com/docs/plugins/working-with-variables/)).
-- Resolved types: `BOOLEAN`, `COLOR`, `FLOAT`, `STRING`, and since Update 133 `EASING` and `TIMING` (typings 1.143.0).
+- Resolved types: `BOOLEAN`, `COLOR`, `FLOAT`, `STRING`, and since Update 133 `EASING` and `TIMING` (typings 1.143.0). Toghen writes a `duration` as `TIMING`, in seconds, and a `cubicBezier` as `EASING`, a custom curve. *Documented:* neither takes scopes, so a `figma.scopes` list that names one is refused for such a token. Neither was measured in Figma.
 - *Measured:* a new collection has exactly one mode, `Mode 1`. To make *n* modes, rename that one and add *n − 1*.
 - *Measured:* the default mode is always `modes[0]`. `defaultModeId` and `modes` have no setter, and there is no `setModeOrder`. Removing `modes[0]` promotes the next. **The only safe moment to choose the default is when the collection is created.**
 - *Measured:* the mode cap on a Professional file is 10 (`in addMode: Limited to 10 modes only`). Plans: Professional 10, Organization 20, Enterprise unlimited through extended collections ([plans table](https://help.figma.com/hc/articles/360040328273)). Parse the error softly: another plan or wording must read as "cap unknown", not as a wrong number.
@@ -30,12 +30,12 @@ Part of the `toghen:figma` skill. Pinned to `@figma/plugin-typings` 1.143.0 and 
 - The list in 1.143.0: `ALL_SCOPES`, `TEXT_CONTENT`, `CORNER_RADIUS`, `WIDTH_HEIGHT`, `GAP`, `ALL_FILLS`, `FRAME_FILL`, `SHAPE_FILL`, `TEXT_FILL`, `STROKE_COLOR`, `STROKE_FLOAT`, `EFFECT_FLOAT`, `EFFECT_COLOR`, `OPACITY`, `COLOR_OPACITY`, `FONT_FAMILY`, `FONT_STYLE`, `FONT_WEIGHT`, `FONT_SIZE`, `LINE_HEIGHT`, `LETTER_SPACING`, `PARAGRAPH_SPACING`, `PARAGRAPH_INDENT`.
 - Figma refuses a scope that does not suit the type (`Invalid scope for this variable type`), `ALL_SCOPES` with another scope, and `ALL_FILLS` with another fill scope. Toghen refuses the same lists first, naming the token. A number may declare `TEXT_CONTENT`, as Figma documents; not measured in a real file.
 - `[]` hides a variable from every picker; it still works as an alias target and a binding.
-- **`COLOR_OPACITY`** (Update 139) puts a FLOAT only in colour-opacity pickers ([update 139](https://developers.figma.com/docs/plugins/updates/2026/09/17/version-1-update-139/)). It is for the opacity of a colour, a percentage from 0 to 100 ([variables types](https://developers.figma.com/docs/rest-api/variables-types/)). Toghen has not measured it, and skips a token that declares the scope: `COLOR_OPACITY is not supported: …`.
+- **`COLOR_OPACITY`** (Update 139) puts a FLOAT only in colour-opacity pickers ([update 139](https://developers.figma.com/docs/plugins/updates/2026/09/17/version-1-update-139/)). It is for the opacity of a colour, a percentage from 0 to 100 ([variables types](https://developers.figma.com/docs/rest-api/variables-types/)). Toghen writes it, alone or beside `OPACITY`, and then the token is an opacity, written as a percentage; beside any other scope it refuses the list. The unit is Figma's documentation's, not measured.
 
 ## Opacity is a percentage
 
 - *Measured by a consumer:* a FLOAT holding `1` bound to a layer's `opacity` reads `0.0099999`: Figma reads the variable as percent. A token's `0.55` must be written as `55`.
-- *Documented:* the opacity of a composed colour (below) is a percentage from 0 to 100 too ([variables types](https://developers.figma.com/docs/rest-api/variables-types/)).
+- *Documented:* the opacity of a composed colour (below) and of `COLOR_OPACITY` is a percentage from 0 to 100 too ([variables types](https://developers.figma.com/docs/rest-api/variables-types/)).
 
 ## Composed colours (new in Update 139)
 
