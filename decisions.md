@@ -353,3 +353,17 @@ FigCraft ran headless, against `figcraft-cli` 0.21.0 and 0.20.0, but for the fre
 **What the measurement corrected on the way.** A changed document `name` leaves a second base collection, but does not stop a build as `is ambiguous`: only a changed `--collection` does.
 
 **Closes,** of the entry before this, *What the measurement found in the tools*: the wrong line on a changed `--collection`, `lock --dry-run` on a file that does not exist, a `--library` that does not open and says nothing of the save, and a property's old default on an instance, but for the instances in a file that uses a library and those left behind by 0.2.1. An instance swapped by hand in one member of a set stays unseen.
+
+## Reviewed: the skills at figma 0.3.0 (24 December 2026)
+
+**Status:** done, by a second reader, on the same builds and with synthetic files of its own, headless against `figcraft-cli` 0.21.0 and 0.20.0. Figma and the FigCraft app were not run.
+
+**What the entry before this says wrongly.** It says that a changed document `name` does not stop a build as `is ambiguous`. It does, wherever a component or artboard file names a token of the base collection: `token {space.lg} (line 3) is ambiguous, it matches Kit 2.0: "space/lg"; Kit 3.0: "space/lg"; …`, exit 1, nothing saved, on every run. A file whose tokens all live in modifiers' collections is not stopped. The way out was run: `--collection "Kit 2.0"` takes the variables over in place, and the second run plans nothing. So was the other: the old collection deleted by hand, one run binds the fields again. The skills now say both. figma's own line names no way out for this case, only for a changed `--collection`.
+
+**Corrected in the skills too:**
+
+- A renamed variable gets its name back with no `warning:`, only `· 1 renames` in the count, with `--verbose` too. A style and a set's description do get one.
+- A layer moved out of a full slot is taken by FigCraft 0.21.0. What stops the run is the same run putting another in, or a frame round the only layer.
+- A layout changed by hand stops the build for a field the file adds. A new value for a field it already gave is kept as drift, and the run goes on.
+- postcss's warning under `references: 'var'` (`with a value that is not the one of the two together`) comes for a plain token, not for a text style alone, and names `bind: 'chain'`.
+- Said nowhere before: in CSS a text style with no letter spacing writes `normal` over the one at rest.

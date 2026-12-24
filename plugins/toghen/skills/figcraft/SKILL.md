@@ -164,8 +164,8 @@ FigCraft unhooks a variable when another plain value is written to the bound fie
 - **A bound paint's opacity is compared too:** one set by hand is drift on `"fills"`. One equal to the colour's own alpha is taken away with no word, as an old run's.
 - **A slot's limits** are read from FigCraft from 0.21.0. For 0.20.0, which takes none, they are kept in `toghen.unreported`, and a run on 0.21.0 writes them. A slot's description is always kept there: a hand change to it is not seen.
 - **Drift.** A value changed by hand is drift: kept, and reported on every run as `"<field>" was changed in Figma since Toghen wrote it, and was left as it is`. The wording names Figma in both targets. It covers a layer's wiring to a property, its pinned modes, a line's cap and an exposed instance too. `--overwrite-drift` writes over it.
-- **Not drift, and written over:** a variable's or a style's name, and a set's description, each with a `warning:`. 0.20.0 does not report a set's description, so nothing is said there.
-- **A layout changed by hand is kept,** and a file that then asks for what only its own layout holds (a padding, a place in a grid) stops the build of that set, naming the layer: put the layout back, or `--overwrite-drift`.
+- **Not drift, and written over:** a variable's or a style's name, and a set's description. The last two get a `warning:`; a variable is only counted (`· 1 renames`). 0.20.0 does not report a set's description, so nothing is said there.
+- **A layout changed by hand is kept,** and a file that then adds what only its own layout holds (a padding, a place in a grid) stops the build of that set, naming the layer: put the layout back, or `--overwrite-drift`.
 - **Layers placed by constraints** (`STRETCH`, `SCALE`, `MAX`, `CENTER`) go back to the file's place when a run resizes their frame. A frame resized earlier in the run, by a new value of a variable or a nested component, still makes them read as drift: `--overwrite-drift` settles it.
 - **A lost record** (the divider deleted, the *Toghen stamps* step undone, a killed run) makes the next run a first run, which adopts existing objects by name.
 - **An unchanged source plans nothing and writes nothing:** `0 steps · 0 created · 0 updated · 0 deleted`, `Variable plan: 0 creates · 0 updates · <n> skips (<n> unchanged)`. Headless, the file stays byte for byte the same. A target's bytes change where a `--library` run follows a `--use` or `lock` run, or the other way: its lock says which of the two wrote it. What is planned again all the same:
@@ -202,7 +202,7 @@ FigCraft unhooks a variable when another plain value is written to the bound fie
 
 `--library`, `--use` or `lock` given anything but a `.figcraft` file is an argument error before anything runs. Not written, and not said: a property's description; and on 0.20.0 a slot's limits and settings.
 
-**A full slot, from 0.21.0.** FigCraft holds an instance's slot to its limits, for a person and for an artboard. An artboard that puts more in than `maxChildren`, moves a layer out of a full slot, or puts a frame round its only layer stops the real run, never the dry run: ``command `instance.create` is not available right now: step 1: the slot "Body" holds at most 1 layer``. 0.20.0 builds it.
+**A full slot, from 0.21.0.** FigCraft holds an instance's slot to its limits, for a person and for an artboard. An artboard that puts more in than `maxChildren`, puts a frame round a full slot's only layer, or moves a layer out while it puts another in, stops the real run, never the dry run: ``command `instance.create` is not available right now: step 1: the slot "Body" holds at most 1 layer``. 0.20.0 builds it.
 
 [toghen-target.md](toghen-target.md) has every message, the table of what is built, and the reasons.
 
