@@ -2,7 +2,7 @@
 name: figcraft
 description: Use when Toghen writes into FigCraft, the open-source Rust design app with Figma's model (github storytold/figcraft) — `toghen-figma variables | components | sync | lock` with `--figcraft <port>` or `--figcraft-file <path.figcraft>` — or when reading what such a run left behind: its messages, the `-toghen` divider, `toghen.stamp` layer data, drift, the lock, and what Toghen builds in FigCraft and refuses by name. Covers the pinned file, write-then-bind as Toghen meets it, headless runs in CI, FigCraft libraries (`--library <file.figcraft>`, `lock`, `--use`, keys, preferred values by name, a library collection's mode in `modes`), instance sizes on an artboard, and the few driving essentials a reader needs. For driving FigCraft itself, use `artcraft:figcraft`. Not the Figma plugin of the same name.
 license: MIT
-compatibility: Documents FigCraft 0.21.0 (app and figcraft-cli), docs tag v0.21.0, through Toghen @toghen/figma 0.2.0; checked 24 December 2026 with figma 0.2.0 from npm, headless against figcraft-cli 0.21.0 and 0.20.0, and one live run into the 0.21.0 app
+compatibility: Documents FigCraft 0.21.0 (app and figcraft-cli), docs tag v0.21.0, through Toghen @toghen/figma 0.2.1; checked 24 December 2026 with figma 0.2.1 from npm, headless against figcraft-cli 0.21.0 and 0.20.0; one live run into the 0.21.0 app, on 23 December with the build that became figma 0.2.0
 metadata:
   documents: figcraft
   version: "0.21.0"
@@ -17,8 +17,8 @@ allowed-tools: Bash Read
 | App | FigCraft 0.21.0 (16 December 2026) | `gh release list -R storytold/figcraft` |
 | Command line | `figcraft-cli` 0.21.0; a headless run needs 0.19.0 or later | the same release |
 | Docs | tag `v0.21.0` | `docs/` in the repository at the tag, never `main`; the command list in `.reference/skills-research/figcraft-commands-0.21.0.txt` |
-| Toghen | `@toghen/figma` 0.2.0; what each version changed is in [toghen-target.md](toghen-target.md), *Since 0.1.0* | `figma/specs.md`, *FigCraft*; `figma/reference.md`, *Into FigCraft*, *Headless*, *Libraries in FigCraft*, *The lock* |
-| Checked | 24 December 2026, with figma 0.2.0 from npm and synthetic files, headless against `figcraft-cli` 0.21.0 and 0.20.0: syncs, library, `--use` and `lock` runs, each twice; hand edits; the refusals and the messages. Both versions gave the same results except where a sentence names one. Live, one run into the 0.21.0 app; the messages about a tab that moves were read, not run | the skills repository's `decisions.md`, 24 December 2026, and its earlier entries for what older versions did |
+| Toghen | `@toghen/figma` 0.2.1; what each version changed is in [toghen-target.md](toghen-target.md), *Since 0.1.0* | `figma/specs.md`, *FigCraft*; `figma/reference.md`, *Into FigCraft*, *Headless*, *Libraries in FigCraft*, *The lock* |
+| Checked | 24 December 2026, from npm and with synthetic files, headless against `figcraft-cli` 0.21.0 and 0.20.0. With figma 0.2.1: syncs, library, `--use` and `lock` runs, each twice, and what 0.2.1 changed. With 0.2.0: the other hand edits, refusals and messages. Both versions of FigCraft gave the same results except where a sentence names one. Live, one run into the 0.21.0 app, on 23 December, with the build that became 0.2.0; the messages about a tab that moves were read, not run | the skills repository's `decisions.md`, 24 December 2026, and its earlier entries for what older versions did |
 
 FigCraft runs no Figma plugin, so Toghen reaches it from its command line. It uses FigCraft's own control socket, or a headless `figcraft-cli mcp --headless` with no app. The plans, the dry run, the stamps and the report are the Figma run's; only the reads and the writes are FigCraft's.
 
@@ -78,7 +78,7 @@ Over the socket it also names the `window`. One batch is one undo step, rolled b
 - It prints `Writing into <path> headless, with figcraft-cli <version>.`
 - It opens the file, or starts a new one when the path has none. The folder must exist: a missing one stops the run before it starts, `--figcraft-file <path>: the folder <folder> does not exist, …`. So does a link that leads to no file: `--figcraft-file <path>: a link to a file that does not exist, …`.
 - **It gives up on a silent session.** `initialize` is waited for 60 s, every later request 10 minutes; then the run stops, exit 1: `<cli> mcp did not answer <command> within <s> s, so the session was stopped`.
-- **It saves whole or not at all.** `Saved <path>.` comes only after every step and the stamps. A run that stopped partway says `<path> was not saved: the run did not complete.`, exits 1, and leaves the file on disk as it was. A dry run never saves.
+- **It saves whole or not at all.** `Saved <path>.` comes only after every step and the stamps. A run that stops after `Writing into …`, whatever stopped it, says `<path> was not saved: the run did not complete.`, exits 1, and leaves the file on disk as it was. A dry run never saves.
 - An app that has the file open loads the saved one by itself, unless its tab holds unsaved edits (*documented*, 0.21.0). Ask the person to save or drop those first.
 - **Fonts are the machine's.** `FIGCRAFT_NO_SYSTEM_FONTS=1` in the environment narrows them to FigCraft's own on every machine. A text style naming a system family then takes the next family of its list (`"mini.type.label" uses "Inter": "Helvetica Neue" is not available in Figma.`), or is skipped (`"mini.type.body" has no family Figma can load: "Helvetica Neue" is not available.`).
 - This is the CI route: Figma cannot run in CI, but a `.figcraft` file can be synced and committed.
@@ -121,6 +121,7 @@ toghen-figma components docs/*.artboard.kdl --resolver tokens/mini.resolver.json
 ```
 
 - Before resolving, the run enables each library and refreshes its lock entry, without accepting updates. A dry run does neither, and resolves through the lock as it is.
+- A file that does not exist stops the run before it starts, a dry run too: `--use <path>: there is no file <absolute path>; nothing was written`.
 - A name in the file and in a declared library stops the build. Without `--use`, every name is found in the file, as before.
 - `--use` and `--library` together are refused.
 
@@ -143,7 +144,7 @@ FigCraft unhooks a variable when another plain value is written to the bound fie
 - **A side of its own.** Writing a side unhooks every side binding and a bound `strokeWeight`. So a layer with a side of its own binds each side, never `strokeWeight`.
 - **A patch to one corner or side** writes again every corner, or every side, that the file declares.
 - **Paints.** A paint goes out with a stand-in colour, then its colour is bound. FigCraft paints the variable's own alpha and multiplies it by the paint's opacity, so Toghen writes no opacity beside a bound colour.
-  - **A file built by figma 0.1.22 or earlier** still has that opacity: a colour at 0.4 shows at 0.16. No run takes it away, `--overwrite-drift` included. Set the paint to 100% by hand, or build into a new file.
+  - **A file built by figma 0.1.22 or earlier** still has that opacity: a colour at 0.4 shows at 0.16. The next run takes it away. Where the colour's alpha changed since, the run reports drift instead, and `--overwrite-drift` settles it.
 
 ## Stamps, drift, and the `-toghen` divider
 
@@ -159,12 +160,11 @@ FigCraft unhooks a variable when another plain value is written to the bound fie
   - a stroke's weight, sides, align, join, cap and dashes on a layer with no stroke;
   - the grid cell of a child that is hidden or absolute.
 - **Ids can come back.** FigCraft reuses variable and style ids (the highest in use plus one), so each record entry notes what it was written on. An entry that no longer matches is dropped. Node ids never come back.
-- **A bound paint is compared by its variable only,** so a hand change to its opacity is not drift.
+- **A bound paint's opacity is compared too:** one set by hand is drift on `"fills"`. One equal to the colour's own alpha is taken away with no word, as an old run's.
 - **Drift.** A value changed by hand is drift: kept, and reported on every run as `"<field>" was changed in Figma since Toghen wrote it, and was left as it is`. The wording names Figma in both targets. It covers a layer's wiring to a property, its pinned modes, a line's cap and an exposed instance too. `--overwrite-drift` writes over it.
 - **A lost record** (the divider deleted, the *Toghen stamps* step undone, a killed run) makes the next run a first run, which adopts existing objects by name.
 - **An unchanged source plans nothing and writes nothing:** `0 steps · 0 created · 0 updated · 0 deleted`, `Variable plan: 0 creates · 0 updates · <n> skips (<n> unchanged)`. Headless, the file stays byte for byte the same. What is planned again all the same:
-  - after an earlier figma, once: a stroke's weight or a corner radius, and some stamps;
-  - while a variable is drifted, every run: the styles bound to it, `update <style>: <field>`, writing what they hold. Settle the drift;
+  - after an earlier figma, once: a stroke's weight or a corner radius, an opacity beside a bound colour, and some stamps;
   - every run, planned or reported as drift: a size with more than two decimals, a fixed height on a text that hugs its width, a plain width or height beside `HUG` or `FILL` on that axis. `check` passes them. Change the file.
 
   Anything else is a FigCraft change worth reporting.

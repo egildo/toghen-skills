@@ -1,6 +1,6 @@
 # Commands, flags and exit codes
 
-*Pinned to `@toghen/figma` 0.2.0, `@toghen/query` 0.3.0 (0.1.0 was 0.2.0 before the split) and `@toghen/postcss` 0.3.0, checked 24 December 2026 against the usage text both commands print, from npm, and measured the same day on the worked example. Checked before on 20 December 2026, at figma 0.1.22, query 0.1.3 and postcss 0.2.1, on 26 November 2026, at figma 0.1.20 and postcss 0.2.0, on 25 November 2026, at figma 0.1.17, query 0.1.1 and postcss 0.2.0, and on 23 November 2026, at figma 0.1.16 and query 0.1.0. The authority is the usage text in `figma/cli/main.ts` and `figma/reference.md` (*The command line: toghen-figma*, *Into FigCraft*, *Headless*, *The lock*).*
+*Pinned to `@toghen/figma` 0.2.1, `@toghen/query` 0.3.1 (0.1.0 was 0.2.0 before the split) and `@toghen/postcss` 0.3.0, checked 24 December 2026: against the usage text both commands print, from npm, and on the worked example. The authority is the usage text in `figma/cli/main.ts` and `figma/reference.md` (*The command line: toghen-figma*, *Into FigCraft*, *Headless*, *The lock*).*
 
 ## How to call it
 
@@ -53,13 +53,13 @@ A `<library>` is the library's name as Figma names it, or, with `--figcraft` or 
 | `--figcraft <port>` | variables, components, sync, lock | Runs into the file FigCraft shows, through `127.0.0.1:<port>`. The run finds FigCraft's control token by itself (*Environment*, below) |
 | `--figcraft-file <path.figcraft>` | variables, components, sync, lock | Runs into that file with no app, through `figcraft-cli mcp --headless` (0.19.0 or later), and saves it if the run completes. The path must end in `.figcraft`, and its folder must exist before the run starts. A link to a file that does not exist is refused |
 | `--library <library>` | variables, components, sync | Builds in the library file, then fills the target's lock. Figma: the library's name; a person publishes and accepts. FigCraft: its `.figcraft` file; the run publishes and saves it, enables it in the target, accepts its updates and writes the lock |
-| `--use <library>` | components, sync | Repeatable. Declares a library the files may take components, tokens' variables and text and effect styles from, through the target's lock. Figma: its name as the lock holds it. FigCraft: its `.figcraft` file, enabled and its lock entry refreshed first (a dry run neither). Not with `--library` |
+| `--use <library>` | components, sync | Repeatable. Declares a library the files may take components, tokens' variables and text and effect styles from, through the target's lock. Figma: its name as the lock holds it. FigCraft: its `.figcraft` file, enabled and its lock entry refreshed first (a dry run neither); one that does not exist stops the run before it starts, a dry run too. Not with `--library` |
 
 ### Exit codes
 
 | Command | 0 | 1 |
 |---|---|---|
-| `variables`, `components`, `sync` | Every step succeeded (a dry run with breaking steps listed included, but for `--prune`) | Anything failed: arguments, a file, the check, component files naming each other in a cycle, a stopped plan, a refused breaking step, a refused write, the plugin gone, a component not built, a `--figcraft-file` or built `--library` whose folder does not exist, a headless request not answered in time, a headless save that failed; and a dry run with `--prune` that lists a set or artboard with no source |
+| `variables`, `components`, `sync` | Every step succeeded (a dry run with breaking steps listed included, but for `--prune`) | Anything failed: arguments, a file, the check, component files naming each other in a cycle, a stopped plan, a refused breaking step, a refused write, the plugin gone, a component not built, a `--figcraft-file` or built `--library` whose folder does not exist, a `--use` file that does not exist, a headless request not answered in time, a headless save that failed; and a dry run with `--prune` that lists a set or artboard with no source |
 | `check`, `members` | No file has an error | A file has an error or cannot be read |
 | `lock` | Figma: keys copied. FigCraft: enabled, accepted and the lock written, or, in a dry run, what waits said | The plugins or FigCraft did not answer, or the lock was not written |
 
@@ -90,10 +90,11 @@ Useful queries in a pipeline (`query/guide.md`):
 | `system` | Modifiers, contexts, defaults, modes built; with a map, its hash and unused keys |
 | `value <path> across` | One row per mode, with the core's error on a row it throws for |
 | `parts <group> axes` | The axes a component's parts give it, the ones a component file takes |
-| `applies <component> state=hover` | Which token supplies each key under a selection. Separate two pairs by a space: `state=hover tone=quiet`. A pair joined by a comma, or naming an axis or part there is not, is dropped with no word, exit 0 |
+| `applies <component> state=hover` | Which token supplies each key under a selection. Separate two pairs by a space: `state=hover tone=quiet`. A pair joined by a comma, or naming an axis or part there is not, is an `error: …`, exit 1 |
 | `css <path>` | A token's custom property name, with or without the collection: `css surface.page` and `css mini.surface.page` both answer `--surface-page`. A path that names no token, or a group, is an `error: …`, exit 1 |
+| `css <--property> <modifier>` | The custom property of a link: `css --surface-page theme` answers `--surface-page--theme`. A part axis goes in the modifier's place too. A first word that is no token's property, or a second that is no modifier and no axis, is an `error: …`, exit 1 |
 
-The flags may stand before or after the query. From the query's first word on, a `--word` is the query's unless it is one of the flags, so `css --surface-raised theme` asks for a link's custom property. After `--`, every word is the query's.
+The flags may stand before or after the query. From the query's first word on, a `--word` is the query's unless it is one of the flags, so `css --surface-page theme` needs no `--` before it. After `--`, every word is the query's.
 
 Exit, for one query: 0 for an answer, `help` included; 1 for an `error: …`, a usage error, an unknown command, a word the query does not take, `--doc` together with `--tokens`, an `across` with a row the core threw for, or a `check` with `incomplete`, `holes`, `non-factorable`, `same-css-name` or `unresolvable` entries (collisions do not fail it). A replayed `--session` exits 1 when it differs; the prompt exits 0; 2 when no document is given, or when the document, the overrides map or the `--build` cannot be read.
 

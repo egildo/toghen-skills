@@ -288,3 +288,41 @@ The entry of 25 October, *With it*, says Biome lints and formats the code and `p
 - The pins and *Checked* rows. `example.md` was not run again and keeps its date: its weights are not affected, and its plan is as it was at 0.1.21.
 
 **Closes:** both findings of the entry before this.
+
+## Measured again: figma 0.2.1, lib, postcss and query 0.3, FigCraft 0.21.0 (24 December 2026)
+
+**Status:** done. The plugin is 0.2.0.
+
+**Why.** The review of December 2026 ended in figma 0.2.0 and in lib, postcss and query 0.3.0. figma 0.2.1 and query 0.3.1 followed the same day, and some of what they fix was found by this measurement. FigCraft moves from 0.20.0 to 0.21.0, and the figma skill to Plugin API Update 143, typings 1.143.0 and the REST changelog of 22 October. This entry covers all three skills.
+
+**How it was checked.** By the routine in [specs.md](specs.md), in three passes, with the packages from npm.
+
+- **The first pass** was at figma 0.2.0 and query 0.3.0, on synthetic files: the worked example whole; `messages.md` row by row, each message printed again from its input; the syncs, libraries, hand edits and sizes of the FigCraft skill. FigCraft's docs were read at the tag `v0.21.0`, and its command list is kept as `.reference/skills-research/figcraft-commands-0.21.0.txt`: 809 commands, none of 0.20.0's 716 gone. Figma's pages were read on 23 December.
+- **A fresh reader,** an agent with only the skills, built a second synthetic system: three token files, two modifiers, two components, one with a slot, and one artboard. It took it through the checks, the CSS build, hand edits, breaking changes, a library, `--skip-unchanged` and `--prune`. The ordinary path held as written.
+- **The last pass** was at figma 0.2.1 and query 0.3.1. The decisions entries of 24 December were read at the tags, and each change was run beside 0.2.0 or 0.3.0 on the same files. The worked example was written out from `example.md` into a fresh folder and run whole again.
+
+FigCraft ran headless, against `figcraft-cli` 0.21.0 and 0.20.0, but for the fresh reader's pass, on 0.21.0 alone. Both gave the same results except where a skill names one. **Not run:** Figma; and the FigCraft app with 0.2.1. The one live run was made on 23 December, with the build that became 0.2.0.
+
+**What changed in the skills, and the line that showed it.**
+
+- **Toghen runs live against FigCraft 0.19.0 and later.** The skills had said it cannot. The run finds the control token by itself. In `pipeline`, `messages.md`, `figcraft` and `toghen-target.md`.
+- **A computed value over a token a context changes** has one mode in Figma and FigCraft, with the default's value. The fresh reader found that nothing said so; 0.2.1 warns: `"Kit.bg.mixed" is computed from "Kit.bg.base", which has another value in theme=night. …`. The limit stays in *Known limits*, with what the warning advises. In a file already built the advice is a breaking step, `"bg/mixed" moves from "Kit" to "theme"`.
+- **A modifier removed, or the last part of an axis,** leaves its collection. Found: every later run stopped as `is ambiguous`, `--allow-breaking` or not. Fixed in 0.2.1: `Card: 1 step · 0 created · 1 updated · 0 deleted`, then `0 steps`. That a person must delete the collection first is gone from the skills; they may, once nothing uses it.
+- **A colour whose alpha figma 0.1.22 or earlier painted twice** in FigCraft. Found: 0.2.0 neither reported it nor corrected it. Fixed in 0.2.1: the opacity beside the colour is gone after one run. The `fill.set` workaround is gone from the skills. An opacity set there by hand is drift in FigCraft now, `"fills" was changed in Figma since Toghen wrote it`.
+- **The styles of a variable changed by hand** were written on every run, to no effect. Fixed in 0.2.1: `Style plan: 0 creates · 0 updates · 2 skips (2 unchanged)`.
+- **An instance that takes its component from a property** kept a component that was deleted and built again. Fixed in 0.2.1: `Wired: 2 steps · 0 created · 1 updated · 0 deleted`, then `0 steps`, with the variant the file gives it.
+- **`check` refuses every token the sync cannot write,** with the plan's reason: `token {size.half} is skipped by the sync: "c.size.half" cannot be written in c / default: Cannot convert value "50%" to number.` The first pass had told the reader to look in the plan for it.
+- **What a run that stops says.** A missing `--use` file is refused at the start, a dry run too: `--use lib/kit.figcraft: there is no file …; nothing was written`. A library the lock does not hold is named after the names not found; the fresh reader had met them alone. Every headless run that stops after `Writing into …` ends with `… was not saved: the run did not complete.`
+- **`toghen-query` refuses words that name nothing:** `Axis 'state' at 'chip' has no value 'nope'. Values: hover, pressed.` from `applies`, which had dropped them; `No token has the custom property 'surface.page'. …` from `css`; and a wrong mode in every form.
+- **Wrong before 0.2.0 too, and corrected.** A token that holds a value lib refuses stops the load; only one that comes to it through a reference is a skip. Three rows said `skipped:` where a `warning:` is printed. A breaking step in a component file holds back that file's set, not the run. A dry run with `--prune` that lists anything exits 1. pnpm hands a `--` on to the command. A width written on an instance stays through a variant switch in FigCraft, and a library the run does not name may lie outside its folders.
+- **Added.** What lib 0.3.0 and the check refuse, a token that moves to another collection, `pending:` for a set an earlier file changes, the late `@toghen mixins`, a modifier with one context, styles without modes, scopes, a property wired to no layer, what an unchanged source still plans in FigCraft, its UI kit, the timings of a large file, which Node, and where Toghen's documents are.
+- **`toghen:figma`.** Update 143 clears one binding of an effect or a grid by itself; Update 142's 3D transforms are not written by Toghen. A composed colour's opacity is a percentage, documented. The REST limits have their Enterprise column, and the MCP limits tell a Dev seat from a Full one.
+- **Removed.** The caveats on figma before 0.1.21, the refusal of a field that no component file can hold, and the history in the *Checked* rows and the headers of `pipeline`, `commands.md`, `messages.md`, `example.md` and `figcraft`: it is in the entries above, and in the log for the check of 23 November.
+- The pins and dates in every skill. `toghen-target.md` gains a 0.2.0 and a 0.2.1 row. `scripts/check-purity.mjs` and the workflow are house's stronger ones.
+
+**What the measurement found in the tools, and 0.2.1 leaves.**
+
+- **A changed `--collection` is explained wrongly.** `sync … --collection Other` on a file built as `Kit` stops as `is ambiguous`, rightly, but the line says that the variable in `Other` "was written by an earlier sync", where this run wrote it. The warning says of `Kit`, the base collection, that a modifier or a part axis of that name is gone. 0.2.0 says the first too, and a modifier in the second.
+- **`lock --dry-run` passes on a library file that does not exist:** `Dry run: lib/none.figcraft is not enabled in "app"; a run would enable it.`, exit 0. The real run stops with `step 0: …: No such file or directory (os error 2)`. `--use` had the same fault, and 0.2.1 fixed it there alone.
+- **An artboard's instance keeps a property's old default in FigCraft,** and the run says `0 steps`. FigCraft gives an instance its values when it is made: `component.editProperty` by hand leaves it too. Now in `toghen-target.md`, with the way out: give the value on the instance.
+- Read in figma's decisions, and the first of them run: an instance that follows a property and is swapped by hand in one member of a set is not seen; nor is one an earlier run left on the old component after a new default.
