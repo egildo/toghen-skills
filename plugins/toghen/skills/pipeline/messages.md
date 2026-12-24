@@ -8,6 +8,8 @@ A `<path>` someone typed (an entry, a `.kdl` file, `--overrides`, `--input`, `--
 
 ## Arguments and files
 
+A wrong argument prints its line first, then the whole usage: read the first line, not the last.
+
 | Message | Meaning | Do |
 |---|---|---|
 | `no entry given: a resolver document or token files (.json)` **stops** | No `.json` argument | Add the entry |
@@ -32,13 +34,14 @@ A `<path>` someone typed (an entry, a `.kdl` file, `--overrides`, `--input`, `--
 | `<entry>: The "sources" of set "<s>" in "<file>" must be an array.` / `… The "contexts" of modifier "<m>" in "<file>" must be an object.` **stops** | A set with no `sources`, or a modifier with no `contexts`: often a misspelt key. Asked also of a set nothing names | Fix the key; a set meant to be empty is `"sources": []` |
 | `<entry>: The "sources" of set "<s>" in "<file>" must hold objects only, got "a.tokens.json".` **stops** | A path where a reference was meant | `{ "$ref": "a.tokens.json" }` |
 | `Modifier "<m>" declares no default context. …` **stops** | | Give the modifier a `default` |
+| `Modifier "<m>" has only one context, which is equivalent to a set. Use a set instead, or add more contexts.` **stops** | | Keep two contexts, or make it a set. For a file already built, see `Collection "<c>" holds variables …`, under *Variables and styles* |
 | `Cannot add 'color.ink.soft': 'color.ink' is already a token, so it cannot also be a group.` **stops** | A token inside a token, also where one context alone makes the two meet | Rename one, such as `color.ink.base` |
 | `Token "mini.color.page": hex must be '#' and six hex digits, got "#fff".` **stops** | The `hex` of a colour written as an object | Write six digits |
 | `Token "mini.font.body": fontFamily "'70s Retro" has a quote that is not closed.` **stops** | | Write the family as an array, `["'70s Retro"]` |
 | `Token "mini.color.page": '<value>' cannot be computed: <reason>` **stops** | A value only an element can give (`SKILL.md`, *What a token's value may hold*). Reached through a reference it is one skip of the plan instead | Change the value, or give it as a mode |
 | `<entry>: $ref "<ref>" in "<file>" …` **stops** | `load` could not follow a reference: a missing or non-JSON file, a pointer to nothing, a cycle, token files with no common folder and no `--name` | Read the message; it names the reference and its file |
 
-The five on a missing default and on a token start with `<entry>: ` in `check` and `members`, and with `LOAD_DOCUMENT: ` in a run, where they come after `Writing into …`.
+The two on a modifier's contexts and the four on a token start with `<entry>: ` in `check` and `members`, and with `LOAD_DOCUMENT: ` in a run, where they come after `Writing into …`.
 
 ## Pairing (Figma)
 
@@ -78,7 +81,8 @@ Each problem is `<file>:<line>:<column> <message>`; a warning is `<file>:<line>:
 | `breaking: the set "<n>" (<id>) on page "<p>" has no source: no file in the run declares component "<n>"; it is removed with --allow-breaking.` (or `the artboard …`, `declares artboard …`) | `--prune` only: its file is gone. Stops a real run without `--allow-breaking`; a dry run lists it and exits 1. If the file was only left out of this run, add it back |
 | `one set or artboard has no source; a run with --prune and --allow-breaking removes it.` / `N sets and artboards have no source; …` (exit 1) | The end of a `--prune` dry run that listed any. The person decides |
 | A broken set: its members at fault, with ids, `ours` or `made by hand`, ending `delete or rename the members named, then run again` | A person fixes the set in Figma |
-| `warning: … wired to nothing …` | A property that does nothing in some member. Never stops anything; read it |
+| `warning: [Tone=loud] TEXT property "Word" is wired to nothing in this member` | A property that does nothing in some member. Never stops anything; read it |
+| `TEXT property "Word" is wired to no layer in any member; a layer wires it with characters=(property)"Word"` | As it says, or drop the property |
 | `warning: {chip.color} names the rest's variable, which a member's parts replace: "<member>" selects {<token>}; …. Bind the group with tokens= to follow them, or keep the rest if that is meant` | A token named outright that some members' parts replace. Bind the group with `tokens=`, or keep it if the rest is meant |
 
 The whole list of checks: `figma/component-files.md` (*What is checked*).
@@ -94,7 +98,8 @@ The plan prints `Variable plan: <c> creates · <u> updates · <s> skips (<n> <ca
 | `This file uses a library that has collections named "<n>", …, and FigCraft keeps one collection of a name in a file. To write these variables into the library, name it with --library; or sync under another collection name.` **stops** | `variables` or `sync` with no `--library`, into a file that uses a library holding a collection of that name | Add `--library <file>`; for variables of another design system, `--collection <name>` |
 | `The part axis "state" folds into a collection of that name, and the base collection or a modifier already has it. …` **stops** | | Rename the axis in the vocabulary, or `layout=parts` |
 | `Variable sync will not run: 1 step would lose something in Figma, and nothing was written; pass --allow-breaking to take it` **stops** | With `breaking: the mode "<ctx>" of collection "<m>" is gone: …`, or `breaking: "radius/full" moves from "mini" to "density"; the old variable is removed.` for a token that a modifier came to change, or no longer does | The person decides |
-| `skipped: "<path>" cannot be written in <context>: <reason>` / `skipped: "<path>" cannot be built in <mode>: <reason>` | A value Figma cannot hold, or one lib refuses with its sentence, such as `… cannot be computed: currentColor has no value until an element uses it.` | Read the reason; change the token, or give it `figma.value` where the guide allows |
+| `warning: Collection "<c>" holds variables this document wrote, but nothing in the document is named "<c>" any more (a modifier of that name is gone). It is left alone.` | A modifier was removed, or the last part of a part axis. Every file that names a token that lived there then stops with `is ambiguous` (*Components and artboards*, below), with `--allow-breaking` too | A person deletes that collection (in FigCraft `variable.deleteCollection {collection}`). The next run makes the variables in the base collection and binds the fields to them |
+| `skipped: "<path>" cannot be written in <collection> / <mode>: <reason>` / `skipped: "<path>" cannot be built in <mode>: <reason>` | A value Figma cannot hold, or one lib refuses with its sentence, such as `… cannot be computed: currentColor has no value until an element uses it.` | Read the reason; change the token, or give it `figma.value` where the guide allows |
 | `drifted: <path> — Changed in Figma since the last sync (<modes, or a style's fields>). …` | A hand edit in Figma or FigCraft, kept. A style's field that follows its variable is not one | Report it; the person decides on `--overwrite-drift` |
 | `warning: <path> — "<path>" is currentColor, which Figma cannot hold; skipped.` | | Add `figma.value` (`figma/guide.md`, *A value only CSS can hold*) |
 | `warning: <path> — "<path>" is a letter spacing in em, and a Figma variable bound to letter spacing carries pixels; skipped.` | | Same |
@@ -102,21 +107,22 @@ The plan prints `Variable plan: <c> creates · <u> updates · <s> skips (<n> <ca
 | `skipped: "chk.space.1/2" and "chk.space.1.2" are both "space/1/2" in the collection "chk", which holds one variable of a name; "chk.space.1/2" is skipped. Rename one of them.` | Two tokens give one name. For text styles, `are both the text style "…"` | Rename one |
 | `skipped: "<path>" is FLOAT in the document but a STRING variable named "<name>" already exists. Figma cannot change a variable's type — delete it to have it recreated.` | | A person deletes that variable |
 | `note: N variables are offered to every field: …; declare figma.scopes to narrow them.` | | Optional: add `figma.scopes` |
-| `"<style>" uses "<family>": "<a>" and "<b>" are not available in Figma.` | A font fallback on this machine | Install the face, or accept it |
+| `warning: Figma styles have no modes, so these are built from the document's default mode "<mode>". Values in <modes> are not represented; …` | On every run of a system with modifiers. A member bound to a variable follows its modes | Informational |
+| `"<style>" uses "<family>": "<a>" and "<b>" are not available in Figma.` / `skipped: "<style>" has no family Figma can load: "<a>" and "<b>" are not available.` | A font fallback on this machine, or no family left to fall back to | Install the face, or accept it |
 | `"<path>.fontWeight" is <weight>, and "<family>" has no face of that weight listed, so the style is "Regular".` | A typography token with no `fontStyle`, whose family lists no upright face of exactly that weight on this machine | Give the token a weight the family lists, install the face, or add a `fontStyle` member |
-| `"<component>": "<axis>" stays in the path, one variable per part: …` | How parts became variables | Informational |
+| `warning: "<component>": folds "<axis>" (modes …); "<axis>" stays in the path, one variable per part: no rest value: "chip.disabled.opacity" needs "chip.opacity", which is not defined.` | How parts became variables, and what kept an axis from folding | Informational. To fold the axis, define the token named |
 | `Variable sync: <a> applied · <s> skipped · <f> failed[ · <c> cancelled]` then `failed: <reason>[ (N operations)]`, once for each reason, and `Variable sync did not complete, so no component was run.` **stops** | Figma refused a write. `skipped` counts skips, failed prerequisites and cancellations, not warnings or notes | Read the reason; run again after fixing |
 
 ## Components and artboards
 
-The report prints `<Name>: N steps · c created · u updated · d deleted[ · b breaking][ · n drifted]`, the last the fields kept as hand edits, each with its `left:` line below. `N` leaves out the re-layout that ends every set's plan, so an unchanged set prints `0 steps`, as an unchanged artboard does. A set's dry run says `<Name> (dry run): N steps · c would create · u would update · d would delete`, the members a real run would make, write to and delete, with the same `breaking` and `drifted` counts, and with `--verbose` one line per patch, `  patch <member> <address>: <fields>`. An artboard's dry run counts layers: `<Name> (dry run): N steps · c would create · u would update · d would delete`; a removed layer counts once, with what it holds. With `--skip-unchanged`, a set or artboard left alone says `<Name> (dry run): unchanged, its fingerprint the same; not read` (without `(dry run)` in a real run). Then lines starting `pending:`, `breaking:`, `warning:`, `left:`. An artboard's dry run lists its layers: `create`, `patch`, `replace`, `move`, `remove`, and `swap` for an instance Toghen made whose component the lock now answers with another (the relink).
+The report prints `<Name>: N steps · c created · u updated · d deleted[ · b breaking][ · n drifted]`, the last the fields kept as hand edits, each with its `left:` line below. Each of those counts in `N` too. `N` leaves out the re-layout that ends every set's plan, so an unchanged set prints `0 steps`, as an unchanged artboard does. A set's dry run says `<Name> (dry run): N steps · c would create · u would update · d would delete`, the members a real run would make, write to and delete, with the same `breaking` and `drifted` counts, and with `--verbose` one line per patch, `  patch <member> <address>: <fields>`. An artboard's dry run counts layers: `<Name> (dry run): N steps · c would create · u would update · d would delete`; a removed layer counts once, with what it holds. With `--skip-unchanged`, a set or artboard left alone says `<Name> (dry run): unchanged, its fingerprint the same; not read` (without `(dry run)` in a real run). Then lines starting `pending:`, `breaking:`, `warning:`, `left:`. An artboard's dry run lists its layers: `create`, `patch`, `replace`, `move`, `remove`, and `swap` for an instance Toghen made whose component the lock now answers with another (the relink).
 
 A component that cannot run prints `<file>: was not planned: <headline>` or `<file>: was not built: <headline>`, then `  - <problem>` lines. **The run goes on to the next file and exits 1 at the end.** A dry run gives as `warning:` what would stop the real run while it builds, such as a set of the same name that Toghen did not make, and exits 0.
 
 | Problem | Do |
 |---|---|
-| `token {space.xl} (line N) names no variable: looked for "space/xl" in "<collection>", …`, or `looked for no collection` in a file that has none | Run `sync`. Also the sign of a `layout=parts` file after a split run, or of a token the plan skipped: `check` does not see one whose value lib refuses through a reference, so read the plan's `skipped:` lines |
-| `token {x} (line N) is ambiguous, it matches <collection>: "x/y"; <collection>: "x/y"; …` | Two base collections (a changed `--collection`) or a hand-made duplicate. A person removes one |
+| `token {space.xl} (line N) names no variable: looked for "space/xl" in "<collection>", …`, or `looked for no collection` in a file that has none | Run `sync`. In a `--use` dry run, the lock does not hold the library yet: run `--library` or `lock` first. Also the sign of a `layout=parts` file after a split run, or of a token the plan skipped: `check` does not see one whose value lib refuses through a reference, so read the plan's `skipped:` lines |
+| `token {x} (line N) is ambiguous, it matches <collection>: "x/y"; <collection>: "x/y"; …` | Two base collections (a changed `--collection`), a hand-made duplicate, or the collection of a modifier or a part axis that was removed: the line then ends by naming the one to delete, on a real run. A person removes one |
 | `<file>:1:1 component tokens="{chip}" takes its axes from the tokens it names, and no design system is loaded; load its resolver document in the plugin, or pass it to the command line` (the check, **stops**) | `components` without `--resolver`: add it, or run `sync` |
 | `component "Chip" (line N) is ambiguous, this file has 2 of that name (<id>, <id>)` | Often a person's copy of Toghen's set. A person renames or removes the copy |
 | `component "Icon" (line N) is not in this file` | No file of the run defines it, and the file does not hold it: create or import it first, or add its component file to the run |
@@ -125,7 +131,7 @@ A component that cannot run prints `<file>: was not planned: <headline>` or `<fi
 | `modes …: the collection "<collection>" is in this file and in library "<library>": a name found in both stops the build; rename one` | A person renames one |
 | `a component set named "Chip" already exists (<ids>) and Toghen did not make it; rename or delete it, or build on a page where it is not. Toghen never adopts a set by name` | A person renames or deletes it |
 | `no page named "Docs" in this file` | Create the page first |
-| `was not built: will not change "Chip": 1 step would break instances, and nothing was written; pass --allow-breaking to take it`, then `the member "state=pressed" is gone: instances of it lose their variant` | The person decides on `--allow-breaking`, then swaps the instances |
+| `was not built: will not change "Chip": 1 step would break instances, and nothing was written; pass --allow-breaking to take it`, then `the member "state=pressed" is gone: instances of it lose their variant` | The person decides on `--allow-breaking`, then swaps the instances no artboard file of the run places |
 | `token <path> in member "…" is bound to opacity but is not an opacity; declare figma.scopes ["OPACITY"] on it` | Fix the token or the field |
 | `<what>: <from> did not import: not published, or not this key: publish the library, then accept its update in this file` | A person publishes and accepts |
 
@@ -135,7 +141,8 @@ A component that cannot run prints `<file>: was not planned: <headline>` or `<fi
 | `pending: modes state=rest: the variable sync would create it` | A `modes` line pins a mode the variable sync of this run would create. Expected in a first dry run |
 | `pending: component "Chip" (line N): a file earlier in this run would create it; the properties and slots of instances of "Chip" are checked when it is built` (or `would change it`) | Expected when a file of the run makes the set or changes what it offers; the real run checks the rest, and stops on a property the run removes: `component "Chip" has no property "Dot" (it has …)` |
 | `pending: token {space.sm} (line N): would import "density/space/sm" from library "kit"` / `pending: component "Chip" (line N): would import the component set "Chip" from library "kit"` | A dry run with `--use`: it imports nothing |
-| `left: member "<m>", layer "<address>": "paddingTop" was changed in Figma since Toghen wrote it, and was left as it is; pass --overwrite-drift to write the file's value` | Drift on a component or artboard field. The wording says Figma in FigCraft runs too. With `--overwrite-drift` it is a `warning:` line ending `; the file's value is written over it` |
+| `left: member "<m>", layer "<address>": "paddingTop" was changed in Figma since Toghen wrote it, and was left as it is; pass --overwrite-drift to write the file's value` | Drift on a component or artboard field. The wording says Figma in FigCraft runs too. An artboard's line starts `left: artboard "<name>", layer "<layer>"`, and an instance's property is `"set <property>"`. With `--overwrite-drift` it is a `warning:` line ending `; the file's value is written over it` |
+| `left: color.ink is bound to fills but is offered to EFFECT_COLOR only; declare figma.scopes to widen it.` | The binding is made and holds. Undeclared, the scopes come from what refers to the token, here a shadow. Declare them to have the variable offered for the field in the app |
 | `left: … is a copy of Toghen's …, left alone` | A person's duplicate; never touched |
 | `left: FRAME "Chip" tokens="{chip}": "color" has no field on this layer in Figma, skipped` | A key of a `tokens` group that this layer has no field for; every report note prints as `left:`. Informational: bind the key on the layer that holds the field |
 | `removed "<x>" (<id>)`, `moved "Chip" to <x>, <y>`, `note: …` | The end of the run: strays removed, sets restacked |
@@ -187,7 +194,7 @@ A component that cannot run prints `<file>: was not planned: <headline>` or `<fi
 | `Dry run: the lock in the target file was not written.` | |
 | `The lock in the target file was not written: the build in the library file did not complete.` (exit 1) | Fix the library build first |
 | `The lock in the target file holds "<n>", written by the build.` | Done |
-| `library "<n>" is declared, and the lock holds nothing for it: discover its variables, or pick its components, in the Build pane` | A `--use` library the lock does not hold. In Figma, run `--library` or `lock` first. In FigCraft a real run fills it; a dry run reads the lock as it is |
+| `library "<n>" is declared, and the lock holds nothing for it: discover its variables, or pick its components, in the Build pane` | A `--use` library the lock does not hold. In Figma, run `--library` or `lock` first. In FigCraft a real run fills it; a dry run reads the lock as it is, and where a name then resolves nowhere it stops on that name, with no such line |
 | `<what> is in this file (<where>) and in library "<n>": a name found in both stops the build; rename one, or name the one to use in the overrides map` | A name in the file and in a declared library |
 | `<what> is in libraries "<a>" and "<b>": name the one to use in the overrides map, as (key)"…"` | A name in two declared libraries |
 | `"<c>": the preferred values of "<p>" by name are not written in Figma until measured in the desktop app; name them by key (line <n>)`, under `will not build "<c>": nothing was written` **stops** | Figma takes preferred values by `key=` only, for now |

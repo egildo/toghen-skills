@@ -44,7 +44,7 @@ Enough to follow a run and check its result. The full material, with the field t
 **The ways in.**
 - **The control socket.** The app started with `--control <port>` listens on 127.0.0.1 only. It takes one JSON object per line: `{"id", "method", "params"}`, answered by `{"id", "ok", "result" | "error"}`. `engine.execute {command, params}` runs any command; `engine.commands` lists them all, with a doc of their parameters. A parameter the doc does not list is refused, naming it. A connection's first request also carries `"token"`, or FigCraft answers it with an error and ends the connection. Each launch writes its token to `<settings folder>/control/<port>.token`, unless `FIGCRAFT_CONTROL_TOKEN` sets it. It is a secret: never print it, and never write it into a script, a file or a message.
 - **MCP.** `figcraft-cli mcp --headless` is a long session with no window. It takes `--automation-read-root` and `--automation-write-root`, the folders it may read and write, and does not start without both. Without `--headless`, `mcp` goes to the open app if, when it starts, the person lets agents use it (*Preferences › AI agents…*, off by default), and is headless otherwise. `--attach <port>` wraps the control socket, and is deprecated. In a session, `run_command {command, params}` runs the same commands, `open_file` and `save_file` handle the file. An MCP call is an agent's, so `doc.list` gives it each file's `id` and name and no `path`; over the socket, a call that names no `agent` gets the paths.
-- **One-shot scripts.** `figcraft-cli run <script> [--in f] [--out f]` is all-or-nothing: a step that fails takes back the document's edits and skips the save. Toghen does not use it.
+- **One-shot scripts.** `figcraft-cli run <script> [--in f] [--out f]` is all-or-nothing: a step that fails takes back the document's edits and skips the save. The script holds `{"command", "params"}` objects, in a JSON array or one a line. To save over the file it reads, name it in both and add `--in-place`; without it the run is refused, exit 2. Toghen does not use it.
 
 **Versions.** Keep the app and `figcraft-cli` on one version.
 
@@ -59,7 +59,7 @@ Enough to follow a run and check its result. The full material, with the field t
 
 Over the socket it also names the `window`. One batch is one undo step, rolled back whole when a step fails. `{"$step": n}` in a step's params is the `id` step n returned, counted within its own `command.batch`.
 
-**Reading back.** The `node.get` command reads one level of children, or as many as a `depth` says (64 at most; 0 for the layer alone). 0.20.0 refuses a `depth` there: ``unknown parameter `depth` ``. Layer data reads back as `pluginData: {"toghen.stamp": "…"}`. To look at a run's result yourself, run the commands in a batch pinned to the file, as above.
+**Reading back.** The `node.get` command reads one level of children, or as many as a `depth` says (64 at most; 0 for the layer alone). 0.20.0 refuses a `depth` there: ``unknown parameter `depth` ``. Layer data reads back as `pluginData: {"toghen.stamp": "…"}`. To look at a run's result yourself, run the commands in a batch pinned to the file, as above. Headless, a script does: `figcraft-cli run look.json --in design/app.figcraft`, with `page.list`, `variable.list`, `style.list`, or `node.get` on a page's id.
 
 ## What a run does
 

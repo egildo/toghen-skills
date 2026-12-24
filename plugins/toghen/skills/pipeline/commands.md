@@ -90,7 +90,7 @@ Useful queries in a pipeline (`query/guide.md`):
 | `system` | Modifiers, contexts, defaults, modes built; with a map, its hash and unused keys |
 | `value <path> across` | One row per mode, with the core's error on a row it throws for |
 | `parts <group> axes` | The axes a component's parts give it, the ones a component file takes |
-| `applies <component> state=hover` | Which token supplies each key under a selection |
+| `applies <component> state=hover` | Which token supplies each key under a selection. Separate two pairs by a space: `state=hover tone=quiet`. A pair joined by a comma, or naming an axis or part there is not, is dropped with no word, exit 0 |
 | `css <path>` | A token's custom property name, with or without the collection: `css surface.page` and `css mini.surface.page` both answer `--surface-page`. A path that names no token, or a group, is an `error: …`, exit 1 |
 
 The flags may stand before or after the query. From the query's first word on, a `--word` is the query's unless it is one of the flags, so `css --surface-raised theme` asks for a link's custom property. After `--`, every word is the query's.
