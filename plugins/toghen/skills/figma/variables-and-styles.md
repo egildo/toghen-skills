@@ -28,9 +28,9 @@ Part of the `toghen:figma` skill. Pinned to `@figma/plugin-typings` 1.143.0 and 
 
 - Scopes decide which pickers offer a variable. They do **not** stop a binding through the API ([variables endpoints](https://developers.figma.com/docs/rest-api/variables-endpoints/) says so; *measured* too: a FLOAT scoped only `CORNER_RADIUS` binds to `paddingLeft`).
 - The list in 1.143.0: `ALL_SCOPES`, `TEXT_CONTENT`, `CORNER_RADIUS`, `WIDTH_HEIGHT`, `GAP`, `ALL_FILLS`, `FRAME_FILL`, `SHAPE_FILL`, `TEXT_FILL`, `STROKE_COLOR`, `STROKE_FLOAT`, `EFFECT_FLOAT`, `EFFECT_COLOR`, `OPACITY`, `COLOR_OPACITY`, `FONT_FAMILY`, `FONT_STYLE`, `FONT_WEIGHT`, `FONT_SIZE`, `LINE_HEIGHT`, `LETTER_SPACING`, `PARAGRAPH_SPACING`, `PARAGRAPH_INDENT`.
-- Figma refuses a scope that does not suit the type (`Invalid scope for this variable type`), `ALL_SCOPES` with another scope, and `ALL_FILLS` with another fill scope.
+- Figma refuses a scope that does not suit the type (`Invalid scope for this variable type`), `ALL_SCOPES` with another scope, and `ALL_FILLS` with another fill scope. Toghen refuses the same lists first, naming the token. From figma 0.2.0 a number may declare `TEXT_CONTENT`, as Figma documents; not measured in a real file.
 - `[]` hides a variable from every picker; it still works as an alias target and a binding.
-- **`COLOR_OPACITY`** (Update 139) puts a FLOAT only in colour-opacity pickers ([update 139](https://developers.figma.com/docs/plugins/updates/2026/09/17/version-1-update-139/)). It is for the opacity of a colour, a percentage from 0 to 100 ([variables types](https://developers.figma.com/docs/rest-api/variables-types/)). Toghen has not measured it, and figma 0.1.22 refuses the scope in a declaration.
+- **`COLOR_OPACITY`** (Update 139) puts a FLOAT only in colour-opacity pickers ([update 139](https://developers.figma.com/docs/plugins/updates/2026/09/17/version-1-update-139/)). It is for the opacity of a colour, a percentage from 0 to 100 ([variables types](https://developers.figma.com/docs/rest-api/variables-types/)). Toghen has not measured it, and figma 0.2.0 skips a token that declares the scope: `COLOR_OPACITY is not supported: …`.
 
 ## Opacity is a percentage
 
