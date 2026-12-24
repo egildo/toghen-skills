@@ -1,6 +1,6 @@
 # Components, properties and slots
 
-Part of the `toghen:figma` skill. Pinned to `@figma/plugin-typings` 1.142.0 and Plugin API Update 141; checked 2026-10-23. *Measured* marks what Toghen ran in a real file ([measured behaviour](https://codeberg.org/Toghen/figma/src/branch/main/.reference/figma/measured_behaviour.md), sections 7, 8, 12 and 13). Section 7 came from another project's hand-written scripts and was measured once; treat it as weaker than the rest.
+Part of the `toghen:figma` skill. Pinned to `@figma/plugin-typings` 1.143.0 and Plugin API Update 143; checked 2026-12-23. *Measured* marks what Toghen ran in a real file ([measured behaviour](https://codeberg.org/Toghen/figma/src/branch/main/.reference/figma/measured_behaviour.md), sections 7, 8, 12 and 13). Section 7 came from another project's hand-written scripts and was measured once; treat it as weaker than the rest.
 
 ## Component sets
 
@@ -41,14 +41,14 @@ From [working with component properties](https://developers.figma.com/docs/plugi
 
 ## Slots (generally available since 2026-06-10)
 
-From [component properties](https://developers.figma.com/docs/plugins/working-with-component-properties/), [SlotNode](https://developers.figma.com/docs/plugins/api/SlotNode/) and the [2026-06-10 update](https://developers.figma.com/docs/plugins/updates/page/2/):
+From [component properties](https://developers.figma.com/docs/plugins/working-with-component-properties/), [SlotNode](https://developers.figma.com/docs/plugins/api/SlotNode/) and the [2026-06-10 update](https://developers.figma.com/docs/plugins/updates/2026/06/10/update/):
 
 - `component.createSlot()` makes a `SlotNode` and its `SLOT` property together. Or add a `SLOT` property and set `slotContentId` on an existing frame.
 - `SlotSettings`: `minChildren`, `maxChildren`, `allowPreferredValuesOnly`. `slot.limitViolations` reads `BELOW_MIN`, `ABOVE_MAX`, `HAS_NON_PREFERRED`.
 - On an instance, `setProperties` does not fill a slot: edit the slot's children with frame APIs; `resetSlot()` restores the default content.
 - `slot.clone()` returns a plain `FrameNode`.
 - A slot reference on a non-frame or on a grid frame throws.
-- **Docs disagree with each other:** the guide documents `slotContentId`; the `SlotNode` page and typings 1.142.0 list only `visible`, `characters`, `mainComponent`. *Measured:* `slotContentId` is the key Figma uses. Expect a TypeScript cast until the typings catch up.
+- **Docs disagree with each other:** the guide documents `slotContentId`; the `SlotNode` page and typings 1.143.0 list only `visible`, `characters`, `mainComponent`. *Measured:* `slotContentId` is the key Figma uses. Expect a TypeScript cast until the typings catch up.
 
 *Measured:*
 
@@ -61,9 +61,9 @@ From [component properties](https://developers.figma.com/docs/plugins/working-wi
 
 ## Instances and overrides
 
-- `instance.componentProperties` reads; `instance.setProperties({ id: value })` writes. `removeOverrides()` replaces the deprecated `resetOverrides()` (Update 120) ([component properties](https://developers.figma.com/docs/plugins/working-with-component-properties/), [updates](https://developers.figma.com/docs/plugins/updates/page/2/)).
-- `instance.getMainComponentAsync()` reads the main component; under dynamic-page, `instance.mainComponent` is write-only (typings 1.142.0).
-- *Not measured in Figma:* what a variant switch does to a size written on an instance, and what binding a `width` or `height` does to a `HUG` axis. Toghen (figma 7.0.0) writes an instance's sizing after its properties and again after a switch, and its `check` refuses a bound size beside `HUG`, `FILL` or a text's `textAutoResize` on that axis. Both were measured in FigCraft 0.10.0, where a switch puts a fixed axis back to the variant's size and a bound size fixes the axis. Since figma 0.1.1, `check` also refuses a frame that hugs an axis every child in its flow fills (FigCraft sets the child back to `FIXED`); and in FigCraft only, an instance set to `HUG` or `FILL` with no size of its own lets its main's bound size go first. Neither is measured in Figma.
+- `instance.componentProperties` reads; `instance.setProperties({ id: value })` writes. `removeOverrides()` replaces the deprecated `resetOverrides()` (Update 120) ([component properties](https://developers.figma.com/docs/plugins/working-with-component-properties/), [update 120](https://developers.figma.com/docs/plugins/updates/2025/11/06/version-1-update-120/)).
+- `instance.getMainComponentAsync()` reads the main component; under dynamic-page, `instance.mainComponent` is write-only (typings 1.143.0).
+- *Not measured in Figma:* what a variant switch does to a size written on an instance, and what binding a `width` or `height` does to a `HUG` axis. Toghen writes an instance's sizing after its properties and again after a switch, in both targets, and its `check` refuses two things: a bound size beside `HUG`, `FILL` or a text's `textAutoResize` on that axis, and a frame that hugs an axis every child in its flow fills. What FigCraft does with them is measured, and is in `toghen:figcraft`.
 
 ## Nested instances: no pass-through
 

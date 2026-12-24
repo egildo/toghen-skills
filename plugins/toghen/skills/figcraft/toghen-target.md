@@ -1,6 +1,6 @@
-# Toghen's FigCraft target, at `@toghen/figma` 0.1.22 (0.1.0 was 7.0.1 before the split)
+# Toghen's FigCraft target, at `@toghen/figma` 0.2.1
 
-What `toghen-figma` does when it writes into FigCraft, as an agent needs it to read a run and to know what will be refused. The commands, their order and the CSS and Figma sides are `toghen:pipeline`'s. The authority is Toghen's own `figma/specs.md` (*FigCraft*) and `reference.md` (*Into FigCraft*, *Headless*, *The lock*).
+What `toghen-figma` does when it writes into FigCraft, as an agent needs it to read a run and to know what will be refused. The commands, their order and the CSS and Figma sides are `toghen:pipeline`'s. The authority is Toghen's own `figma/specs.md` (*FigCraft*) and `reference.md` (*Into FigCraft*, *Headless*, *Libraries in FigCraft*, *The lock*). The messages of a headless run, the libraries, the hand edits and the refusals were run on 24 December 2026 against `figcraft-cli` 0.21.0 and 0.20.0; a tab that moves, the waits and the undo steps are the reference's.
 
 ## Two ways in
 
@@ -15,13 +15,15 @@ Both go on `variables`, `components` and `sync`, and on `lock`. They exclude eac
   - It pins that file for every batch: its tab's index, and the file by the `id` `doc.list` gives it, or by its name and path where it gives none.
   - If the file leaves its tab, the operation stops with `FigCraft no longer has "<file>" at the tab it was in …`, and every later request is refused before it is sent.
   - Nothing answering on the port is exit 1: `Nothing answered on 127.0.0.1:<port>: … Start FigCraft with --control <port>.`
+  - It sends FigCraft's control token with its first request and never prints it: `FIGCRAFT_CONTROL_TOKEN` when that holds 32 characters or more, else what `<port>.token` holds, in the folder `FIGCRAFT_CONTROL_DIR` names or else in `control/` in FigCraft's settings folder, which `FIGCRAFT_CONFIG_DIR` may name.
+  - With no token found it is exit 1, nothing read or written: ``FigCraft closed the connection: this FigCraft control channel needs its token: send `"token"` with the first request, read from the token file the app wrote (docs/control-protocol.md)``. The run looked in another folder than the app wrote to: give it the app's `FIGCRAFT_CONFIG_DIR` or `FIGCRAFT_CONTROL_DIR`.
 - **Headless**, the run prints `Writing into <path> headless, with figcraft-cli <version>.`
   - On success it ends with `Saved <path>.`
-  - A run that stopped partway saves nothing and says `<path> was not saved: the run did not complete.` The file on disk is as it was.
+  - A run that stops after that line saves nothing and says `<path> was not saved: the run did not complete.` One stopped by a `--library` file that does not open, or that is the target itself, prints that reason alone. The file on disk is as it was.
   - A dry run never saves.
-  - The session is `figcraft-cli mcp --headless`, with `--automation-read-root` and `--automation-write-root` for each folder that holds the target, the `--library` or a `--use`. FigCraft opens and saves nothing elsewhere, so a library the target already uses and the run does not name belongs in one of them.
+  - The session is `figcraft-cli mcp --headless`, with `--automation-read-root` and `--automation-write-root` for each folder that holds the target, the `--library` or a `--use`. Where one of them is a link, the folder it leads to is given too. FigCraft opens and saves nothing elsewhere. A library the target already uses and the run does not name may lie elsewhere: the run leaves it as it is.
   - A CLI older than 0.19.0 stops before opening anything: `<cli> is <version>: a headless run needs figcraft-cli 0.19.0 or later.`, or `<cli> takes no --headless: …`. One that ends at once has its whole error printed: `<cli> mcp ended (exit <n>): …`. A missing binary says `<cli> was not found: put figcraft-cli on the PATH, or name it with FIGCRAFT_CLI.`
-  - A folder that does not exist, for the file or for a `--library` the run builds, stops the run before it reaches FigCraft: `<flag> <path>: the folder <folder> does not exist, so the run could not save the file there; nothing was written`.
+  - A folder that does not exist, for the file or for a `--library` the run builds, stops the run before it reaches FigCraft: `<flag> <path>: the folder <folder> does not exist, so the run could not save the file there; nothing was written`. A link that leads to no file stops it too: `<flag> <path>: a link to a file that does not exist, and FigCraft saves nothing through one; nothing was written`. So does a `--use` file that is not there, in a dry run too: `--use <path>: there is no file <absolute path>; nothing was written`.
   - `initialize` is waited for 60 s, every later request 10 minutes. Past that the session and the run stop, exit 1: `<cli> mcp did not answer <command> within <s> s, so the session was stopped`. A line on the child's standard output that is not MCP stops them too: `<cli> mcp wrote what is not MCP on its standard output: "<line>"`.
   - The fonts are the machine's; `FIGCRAFT_NO_SYSTEM_FONTS=1` in the environment reaches the child.
 
@@ -35,7 +37,7 @@ Both go on `variables`, `components` and `sync`, and on `lock`. They exclude eac
   - Read a level at a time with `page.list` and `node.get`.
   - Written by a component writer, one batch per step.
   - A new set is one batch: members built whole, combined, named, given properties and wired.
-  - A member added to an existing set gets the set's properties and its wiring before it joins: FigCraft 0.10.0 gives a joining member none.
+  - A member added to an existing set gets the set's properties and its wiring before it joins. A slot added to a set that has members, or renamed there, is given to each.
   - A library's component copies belong to no page, and are never read as the file's own.
   - A new artboard whose instances have slots takes two batches: the frame and its layers, then what fills the slots.
   - An instance's sizing is written after its properties (`instance.setProperties`), and again whenever a step writes them, since a variant switch resizes an instance.
@@ -52,14 +54,15 @@ Both go on `variables`, `components` and `sync`, and on `lock`. They exclude eac
 | `lock <library.figcraft> (--figcraft <port> \| --figcraft-file <target.figcraft>) [--dry-run]` | untouched | enabled, updates accepted, lock written |
 | `components \| sync … --use <library.figcraft>…` | untouched | each library enabled and its lock entry refreshed, no update accepted; then the files resolve through the lock, a `modes` collection of the library included |
 
-- **Both files at once.** The library is pinned by its path: `file.open` (headless, `open_file`) opens it or shows its tab, and the `index` it answers is that tab. The file is then known by its `id`. Live, a tab the run opens is left open. Headless, the library is a second document in the same `figcraft-cli mcp` session. Before figma 0.1.17 the tab was found by `doc.list`'s `path`, which `figcraft-cli` 0.18.1 gives no MCP call, so every headless `--library` run failed. A library file that does not exist is made, with no path until the run saves it; one the run made and did not save is closed. The save is checked by what `file.save` answers: a tab gone, or holding another file, by then stops the run with `FigCraft no longer has "<name>" at the tab it was in: it was not saved at <path>.`
-- **Order.** The library is published and saved only after its build completed; the target is touched only after that. A failed build publishes nothing and writes no lock.
+- **Both files at once.** The library is pinned by its path: `file.open` (headless, `open_file`) opens it or shows its tab, and the `index` it answers is that tab. The file is then known by its `id`. Live, a tab the run opens is left open. Headless, the library is a second document in the same `figcraft-cli mcp` session. A library file that does not exist is made, with no path until the run saves it; one the run made and did not save is closed. The save is checked by what `file.save` answers: a tab gone, or holding another file, by then stops the run with `FigCraft no longer has "<name>" at the tab it was in: it was not saved at <path>.`
+- **Order.** The library is published and saved only after its build completed; the target is touched only after that. A failed build publishes nothing and writes no lock. A library with nothing new since its last version is saved and not published: `The library <path> is already published as version <n>: nothing to publish.`
 - **A dry run** of `--library` or `lock` builds, publishes, enables and accepts nothing; it reports what the target's `library.updates` lists from that library. It looks the library up by the id the target's lock holds, and by its path where the lock holds none, so a moved library is found where it is enabled: `Dry run: "<target>" has the library at <the path FigCraft lists>; a run would point it at <path>.` A dry run with `--use` neither enables nor refreshes, and resolves through the lock as it is.
-- **The lock entry** is keyed by the library file's name without `.figcraft`, and holds `id` beside `components`, `styles` and `variables`, filled from the target's `library.list {assets}`, and no path: every run is given it again. An entry with a `path`, from figma 0.1.17 or earlier, is still read, and the path ignored and dropped on the next write. It lives in the root's data, kept in the record on the `-toghen` divider. The id is what makes a moved file the same library: `library.add` with the new path re-points it. FigCraft's own link to the library stays absolute, so a committed target still changes when a run on another machine points it at that machine's folder.
+- **The lock entry** is keyed by the library file's name without `.figcraft`, and holds `id` beside `components`, `styles` and `variables`, filled from the target's `library.list {assets}`, and no path: every run is given it again. It lives in the root's data, kept in the record on the `-toghen` divider. The id is what makes a moved file the same library: `library.add` with the new path re-points it. FigCraft's own link to the library stays absolute, so a committed target still changes when a run on another machine points it at that machine's folder.
 - **Keys** are `<library id>:<asset id>`. A component file's `(key)` is accepted only in that form. Imports go by `library.import` and `library.importVariable`; a library style is applied with `library.applyStyle`. A dry run imports nothing.
 - **The relink.** A component the library made again is a new asset, not an update, so the target keeps the old copy. The next `--use` run swaps every instance Toghen made (`swap <layer>` in an artboard's plan, a dry run included) by `instance.swap`. A person's instances, which carry no stamp, are left. FigCraft's `library.swap`, which would move the person's too, is not used.
 - **The library's own stamps travel** onto its copies and onto every instance in the target. Toghen never takes them for the target's.
-- **A library collection's mode.** A `modes` line naming a collection no local one is named after is looked for among the `--use` libraries, as the one whose variables' ids in the lock begin with `<collection>/`. Found in the file and in a library, or in two libraries, it stops the build naming each. It is written by `library.setVariableMode {library, collection, mode, ids}`, which copies the collection in, linked and read-only, and checks the mode's name; FigCraft's refusal comes back as its own message, then `; this batch pinned a library collection's mode at <what>`. It is kept in `toghen.unreported` as `library:<library>/<collection>`, so a second run compares it and writes nothing. A dry run needs the library locked first. **Not yet run against a real FigCraft:** the parameters come from the 0.9.0 command list, the same in 0.18.1's, and the refusal's wording is not measured.
+- **A library collection's mode.** A `modes` line naming a collection no local one is named after is looked for among the `--use` libraries, as the one whose variables' ids in the lock begin with `<collection>/`. Found in the file and in a library, or in two libraries, it stops the build naming each. It is written by `library.setVariableMode {library, collection, mode, ids}`, which copies the collection in, linked and read-only, and checks the mode's name; FigCraft's refusal comes back as its own message, then `; this batch pinned a library collection's mode at <what>`. A dry run needs the library locked first, and does not check the mode's name. A mode the collection lacks stops the real run, exit 1, with nothing saved: ``app/dusk.artboard.kdl: was not built: invalid parameters for `library.setVariableMode`: step 8: no such mode; this batch pinned a library collection's mode at modes theme=dusk (line 4)``.
+- **FigCraft's UI kit,** built in from 0.21.0 (`builtin:ui-kit` in `library.list`), cannot be named: `--use takes the library's .figcraft file with --figcraft or --figcraft-file; got builtin:ui-kit`. What a person took from it into the file is left alone.
 - **Not built:** team libraries (`library.publishToServer`, share links), a library's extended collections.
 
 ## The stamps
@@ -68,32 +71,38 @@ A stamp is what Toghen wrote, kept on what it wrote, so the next run can tell a 
 
 - **Variables and styles hold no data in FigCraft.** Their stamps live together in the page data of a divider, `-toghen`, under the key `toghen`, keyed by object id.
   - The divider is found by its data, not its name. A dry run never makes it.
-  - The record is written once, at the end of a run or when a run fails partway, as one undo step labelled *Toghen stamps*, and only when the run stamped something.
+  - The record is written once, at the end of a run or when a run fails partway, as one undo step labelled *Toghen stamps*, and only when the run stamped something. The variables and styles are read back once, after the last write, so a value a person changes during the run is stamped as Toghen's.
 - **Layers keep their own stamp** in their layer data, under `toghen.stamp`.
-- **What FigCraft keeps without reporting** is kept beside the stamp, under `toghen.unreported`, as the file declares it. A hand change to these is not seen:
-  - property wiring and frame modes, a library collection's mode included;
-  - normal against pass-through, corner smoothing, a line's cap, maximum lines, paragraph spacing and indent;
-  - constraints where FigCraft leaves them out;
-  - an exposed instance;
-  - on a set, a slot property's description and settings, which FigCraft's slots do not hold.
+- **What FigCraft does not report** is kept beside the stamp, under `toghen.unreported`, as the file declares it, and answers only where FigCraft's silence says nothing. A hand change to these is not seen:
+  - normal against pass-through;
+  - corner smoothing on square corners;
+  - constraints where they do nothing, as on a layer in an auto layout's flow;
+  - `strokeWeight`, the four sides, `strokeAlign`, `strokeJoin`, `strokeCap` and `dashPattern` on a layer with no stroke;
+  - `grid` and the two grid alignments of a child that is hidden or absolute.
 - **Reused ids.** Since variable and style ids are reused, each record entry notes what it was written on. An entry that no longer matches its object is dropped.
 - **A lost record** (the divider deleted, the *Toghen stamps* step undone, a killed run) makes the next run a first run. That run adopts existing objects by name and stamps them.
 
-A paint bound to a variable is compared by its variable only: FigCraft paints it with the variable's value in the layer's mode, alpha included, so its opacity is not compared and a hand change to it is not drift. The opacity is still written at the defaults' alpha; whether FigCraft draws a member pinned to another mode with that opacity on top of the colour's alpha is not checked.
+FigCraft paints a bound variable's value in the layer's mode, alpha included, and multiplies it by the paint's own opacity, so Toghen writes none. An opacity found there is drift, but for one equal to the colour's alpha at the default: figma 0.1.22 and earlier wrote it, and a run takes it away, a person's own of that value too.
 
-With stamps, a value changed by hand is drift: kept, and reported as `member "<m>", layer "<address>": "<field>" was changed in Figma since Toghen wrote it, and was left as it is; pass --overwrite-drift to write the file's value`. The wording names Figma in both targets. `--overwrite-drift` writes over it.
+With stamps, a value changed by hand is drift: kept, and reported on every run, until `--overwrite-drift` writes over it. The wording names Figma in both targets:
+- **On a layer:** `left: member "<m>", layer "<address>": "<field>" was changed in Figma since Toghen wrote it, and was left as it is; pass --overwrite-drift to write the file's value`. The field may be `characters`, `visible` or `component` taken off its property, `modes`, `strokeCap` or `isExposedInstance` too. On an artboard it starts `left: artboard "<name>", layer "<layer>"`, and an instance's property is `"set <property>"`.
+- **On a variable or a style:** `drifted: kit.space.sm — Changed in Figma since the last sync (default). Figma no longer holds the value that was written, so this is a local edit — it is left alone rather than overwritten; pass --overwrite-drift to write the document's value.`
+
+Two things a run does not see:
+- **An instance swapped by hand in one member of a set,** where the file takes its component from a property (`component=(property)Icon`): `0 steps`, with `--overwrite-drift` too. So is one that figma 0.2.0 left on the old component when the file named a new default. Delete the instance in that member, and the next run makes it again.
+- **A property's old default on an artboard's instance.** FigCraft gives an instance its values when it is made. When the file then changes a default, or a library makes again the component an instance-swap default names, the instance keeps the old one, and the run says `0 steps`. Give the value on the instance (`set Word="new"`, `set Icon=Dot`), and the next run writes it.
 
 ## What it builds
 
 - **Variables:** collections, modes added and removed (never the default), the four types, values per mode, aliases, scopes, Web code syntax, renames, deletes.
 - **Styles:**
-  - text styles with family, style, size, line height and letter spacing bound, in the family's face at the token's `fontWeight`, spelled as FigCraft lists it; `Regular`, with a warning, when the family lists none. From 0.1.22 a weight that refers to a token is bound (`style.bind` with `fontWeight`, in FigCraft from 0.19.0, the app included) where the family lists its face and the token has no `fontStyle`. `style.list` then gives FigCraft's own name for the face, `Semi Bold`;
+  - text styles with family, style, size, line height, letter spacing and weight bound, in the family's face at the token's `fontWeight`, spelled as FigCraft lists it; `Regular`, with a warning, when the family lists none. A weight that refers to a token is bound where the family lists its face and the token has no `fontStyle`; `style.list` then gives FigCraft's own name for the face, `Semi Bold`;
   - effect styles with drop and inner shadows;
   - paint styles with gradients.
 - **Component sets:**
   - members, and variant, boolean, text, instance-swap and slot properties;
   - wiring of `visible`, `characters` and `mainComponent`;
-  - instances with their properties: a token drives a text or boolean property, and a swap goes by component id;
+  - instances with their properties: a token drives a text or boolean property, and a swap goes by component id. An instance that takes its component from a property follows the property to a new default, or to a component deleted and built again, and keeps the variant the file gives it;
   - preferred values by name, from the file or a declared library, written as ids;
   - instances of a declared library's components, its variables bound and its text and effect styles applied;
   - an axis renamed, members added and deleted, layers added, replaced, moved, patched and deleted.
@@ -116,24 +125,24 @@ These are refused before anything is written, a dry run included. The run stops 
 | preferred values by `key=` | `the preferred values of "<property>" name Figma's published keys, which FigCraft does not hold; name the components with name=` | `name=` is resolved through the file or a declared library and written as ids |
 | `textTruncation` | `textTruncation is not built in FigCraft, whose truncation is a text's sizing (textAutoResize "truncate"), not Figma's ending` | the two mean different things |
 | the line cap `TRIANGLE_FILLED` | `the line cap TRIANGLE_FILLED has no match in FigCraft, whose one triangle is ARROW_EQUILATERAL` | no such cap |
+| the text case `SMALL_CAPS_FORCED` | `the text case SMALL_CAPS_FORCED has no match in FigCraft, whose one small caps is SMALL_CAPS` | no such case |
 | a text or boolean property whose default is a token | `the default of "<property>" is a token, which FigCraft does not bind to a property yet` | |
-| any field outside the built table | `"<component>" <address>: the field <name> is not built in FigCraft yet` | not built yet |
 
-The FigCraft target also refuses the operations that bind layers by convention or by the plugin's Apply (`BIND_VARIABLE`, `UNBIND_VARIABLE`, `APPLY_TOKEN`): `Binding layers is not built for FigCraft yet; the FigCraft target syncs variables and styles.` No command-line run plans them; layer bindings come from component and artboard files.
+No other field of a component file is refused. Layers are never bound by convention, as the plugin does: their bindings come from component and artboard files.
 
 Not written, without a refusal:
 - **A property's description:** FigCraft's properties have none.
-- **A text style's weight bound to a token:** FigCraft binds no weight. The weight is written into the font style, and the style is planned as an update on every run.
+- **A slot's settings** (`minChildren`, `maxChildren`, `allowPreferredValuesOnly` and the other two): FigCraft has its own from 0.21.0, which a person sets by hand, and Toghen neither writes nor compares them.
 
 ## Reading a run's result in FigCraft
 
 - `doc.list` and `page.list` show the `-toghen` divider beside the pages.
 - `node.get` on a set, a member or a layer Toghen made shows `pluginData["toghen.stamp"]`. A layer may also show `toghen.unreported`.
-- A second run with no change in the source plans nothing and writes nothing: `0 created · 0 updated · 0 deleted`, `0 would update` in a set's dry run, `Variable plan: 0 creates · 0 updates · <n> skips (<n> unchanged)`. Two causes of rewrites were found and closed in figma 7.0.0, both reproduced against `figcraft-cli` 0.10.0: a bound paint's alpha, which depends on the layer's mode (now compared by its variable only), and a bound size beside `HUG`, which FigCraft settles as fixed (now refused by `check`). Anything else after an unchanged source is drift or a FigCraft change worth reporting.
+- A second run with no change in the source plans nothing and writes nothing: `0 steps · 0 created · 0 updated · 0 deleted`, `Variable plan: 0 creates · 0 updates · <n> skips (<n> unchanged)`. What is planned again all the same is in SKILL.md, *Stamps, drift, and the `-toghen` divider*.
 
 ## Since 0.1.0
 
-Up to 0.1.16, each was reported by a consumer's FigCraft run and reproduced with synthetic files: against `figcraft-cli` 0.10.0 up to 0.1.15, against 0.15.1 for 0.1.16. 0.1.17's came from the review of 23 November 2026; its library fix rests on what `figcraft-cli` 0.18.1 answers headless. 0.1.18's came from the skills' measurement of 25 November 2026. 0.1.21's came from a consumer's run again, and were measured against `figcraft-cli` 0.20.0 (`figma/decisions.md`, 25 October to 20 December 2026).
+Up to 0.1.16, each was reported by a consumer's FigCraft run and reproduced with synthetic files: against `figcraft-cli` 0.10.0 up to 0.1.15, against 0.15.1 for 0.1.16. 0.1.17's came from the review of 23 November 2026; its library fix rests on what `figcraft-cli` 0.18.1 answers headless. 0.1.18's came from the skills' measurement of 25 November 2026. 0.1.21's came from a consumer's run again, and were measured against `figcraft-cli` 0.20.0. 0.2.0's came from the review of December 2026, and 0.2.1's from a patch round on it, both against 0.20.0 and 0.21.0 (`figma/decisions.md`, 25 October to 24 December 2026).
 
 | Version | What changed | What an agent sees |
 |---|---|---|
@@ -158,3 +167,5 @@ Up to 0.1.16, each was reported by a consumer's FigCraft run and reproduced with
 | 0.1.20 | A file of a list of token files that does not load is named once, on lib 0.2.2 | `the entry's token file "/…/tokens/nope.tokens.json" could not be read. ENOENT: no such file or directory`, where 0.1.19 named it three times |
 | 0.1.21 | A headless run passes `--headless` and the folders it may read and write, and needs `figcraft-cli` 0.19.0. A text style takes its family's face at its `fontWeight`, and one whose weight is a reference is written once. A style's field that follows its variable is not drift. One `strokeWeight` or `cornerRadius` lets a layer's own sides or corners go. `--verbose` names the styles a plan writes | Runs against `figcraft-cli` 0.20.0, where before every one stopped. `"mini.type.label.fontWeight" is 500, and "Inter" has no face of that weight listed, so the style is "Regular".` `update mini.type.label: fontSize, fontSize binding`. An effect style stamped before reads as drift once more, until it is written |
 | 0.1.22 | A text style's weight is bound to its variable. A collection name a library has taken stops the plan, the dry run included | `bound.fontWeight` in `style.list`; a style an earlier version wrote is written once more, `update <path>: fontWeight binding`. `This file uses a library that has a collection named "mini", and FigCraft keeps one collection of a name in a file. …`, where the run failed on `a collection named … already exists` after a clean dry run |
+| 0.2.0 | A live run sends the control token. Wiring, pinned modes, a line's cap, an exposed instance and a cleared text field are read from FigCraft. No opacity is written beside a bound colour. One run gives the file's layer order. `textAlignVertical=CENTER` builds; `SMALL_CAPS_FORCED` is refused. A library with nothing new is not published again. A plan counts its renames | `--figcraft` reaches FigCraft 0.19.0 and later, where every live run of 0.1.22 stopped at the token. The first run may report old hand changes as drift: `left: member "Tone=calm", layer "Mark": "visible" was changed in Figma …`. It may write a stroke's weight or a corner radius once: `patch Tone=calm Card: cornerRadius, strokeWeight`. `The library design/kit.figcraft is already published as version 1: nothing to publish.` `Variable plan: 0 creates · 0 updates · 13 skips (13 unchanged) · 1 renames` |
+| 0.2.1 | An instance that takes its component from a property is relinked, and keeps its variant. The alpha that 0.1.22 or earlier painted twice is taken back; another opacity beside a bound colour is drift. The collection a removed modifier or axis leaves no longer stops the component files. A style whose variable was changed by hand is not written. A computed value that a context changes is warned of. A `--use` file that is not there stops the run at its start, and a headless run stopped by a document that does not load, or by a `--use` library that does not open, says that the file was not saved | On an older file, once: `Chip: 1 step · 0 created · 1 updated · 0 deleted`. `warning: "Kit.bg.mixed" is computed from "Kit.bg.base", which has another value in theme=night. …` on every run. `--use lib/kit.figcraft: there is no file …`. In a dry run with `--use`, `library "kit" is declared, and the lock holds nothing for it: …` after the names not found |

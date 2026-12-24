@@ -1,6 +1,6 @@
 # A worked example: `mini`
 
-*A synthetic design system. `toghen-figma check`, `toghen-figma members`, `toghen-query check` and the CSS build were run on these files on 24 October 2026, at figma 7.0.0, lib 6.0.0 and postcss 0.21.0. On 25 November 2026 the same ran again at figma 0.1.17, lib 0.2.0, postcss 0.2.0 and query 0.1.1, from npm, with the same results; the FigCraft runs were made too, headless against `figcraft-cli` 0.18.1 with `FIGCRAFT_NO_SYSTEM_FONTS=1`, and the file ended as below. On 26 November 2026 all of it ran again at figma 0.1.18, lib 0.2.1, postcss 0.2.0 and query 0.1.2, from npm, with the same results; only `toghen-query check`'s two new sections and the `Saved` line read otherwise. On 20 December 2026 all of it ran again at figma 0.1.21, lib 0.2.2, postcss 0.2.1 and query 0.1.3, from npm, against `figcraft-cli` 0.20.0, with the same results but for the weight of the text styles, told below. The Figma runs were not; what they should end with is read from the code.*
+*A synthetic design system. On 24 December 2026 all of it ran at figma 0.2.1, lib 0.3.0, postcss 0.3.0 and query 0.3.1, from npm: the checks, the CSS build, and the FigCraft runs headless with `FIGCRAFT_NO_SYSTEM_FONTS=1`, against `figcraft-cli` 0.21.0 and 0.20.0, each twice, with one output for both. It ended as below. The Figma runs were not made; what they should end with is read from the code.*
 
 ## The files
 
@@ -211,7 +211,7 @@ pnpm exec toghen-figma members tokens/mini.resolver.json components/chip.compone
 A broken copy shows the form of a problem:
 
 ```text
-bad/chip.component.kdl:8:115 "width" takes a token reference or a (literal) number: a bare 12 would be a number nobody chose, write (literal)12 or a token reference
+bad/chip.component.kdl:8:115 "width" takes a token reference or a (literal) number of at least 0: a bare 12 would be a number nobody chose, write (literal)12 or a token reference
 bad/dot.component.kdl:2:11 token {radius.xl} is not in the design system "mini"
 bad/dot.component.kdl:3:5 token {chip.hover.backgroundColor} is the "hover" part of "chip.backgroundColor", which is one variable with a mode per "state": name {chip.backgroundColor}; the member pins the mode (a tokens= axis, or modes state=hover)
 2 files read: 3 errors
@@ -239,7 +239,7 @@ What the file should hold afterwards:
   - `density`: `regular` and `compact`.
   - `state`: `rest`, `hover` and `pressed`. It holds `chip/backgroundColor`, folded from the parts.
 - **Variables.** Each has its CSS name as web code syntax, such as `var(--chip-background-color)`. `palette/*` is in no picker.
-- **Text styles.** `type/label` and `chip/font`, from the default mode. The plan warns that styles have no modes. From figma 0.1.21 each style takes the face Inter lists at `fontWeight` 500, `Medium`. Where Inter lists none, each is `Regular` and the plan says so: FigCraft's own Inter, all there is with `FIGCRAFT_NO_SYSTEM_FONTS=1`, has Regular, Italic, SemiBold and Bold. The Caption binds `type/label`, since a text style named through a typography reference binds its target's style; `chip/font` is built and bound by nothing.
+- **Text styles.** `type/label` and `chip/font`, from the default mode. The plan warns that styles have no modes. Each style takes the face Inter lists at `fontWeight` 500, `Medium`. Where Inter lists none, each is `Regular` and the plan says so: FigCraft's own Inter, all there is with `FIGCRAFT_NO_SYSTEM_FONTS=1`, has Regular, Italic, SemiBold and Bold. The Caption binds `type/label`, since a text style named through a typography reference binds its target's style; `chip/font` is built and bound by nothing.
 - **The set `Chip`.** Properties `Label` and `state`; three members, each pinning its `state` mode. Fills, paddings, radius, caption fill and text style are bound to the variables and the style.
 - **The artboard `Chip reference`.** Its frame, `Page`, holds a title and two `Chip` instances, labelled `Default` and `Selected`.
 
@@ -250,7 +250,7 @@ open -n -a FigCraft --args --control 7979
 for i in $(seq 60); do nc -z 127.0.0.1 7979 && break; sleep 1; done   # a minute at most
 # show the target file in FigCraft's front window, with a page "Components" if --page names one
 pnpm figcraft:check
-pnpm figcraft:sync
+pnpm figcraft:sync           # finds the control token by itself
 # the artboard with them: the same commands with docs/chip.artboard.kdl --input docs/chip.data.json added
 ```
 

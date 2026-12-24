@@ -2,11 +2,11 @@
 name: figma
 description: Use when running, planning or debugging a Toghen pipeline into Figma, or when reasoning about what Figma itself allows. Covers which door reaches a file (the Plugin API in an open editor, the REST API, Figma's MCP server and its use_figma tool), who must be present and on which plan, variables and their mode limits, scopes and bindings, styles, components and their properties, slots, shared plugin data where Toghen keeps its stamps, dynamic page loading, libraries (what no API can do), undo, and what can run unattended. Prefers Toghen's measurements over Figma's docs where they disagree. For the pipeline's commands, use toghen:pipeline.
 license: MIT
-compatibility: "Documents Figma Plugin API 1.0.0 (Update 141), @figma/plugin-typings 1.142.0, REST API as of 2026-10-22; checked 23 October 2026"
+compatibility: "Documents Figma Plugin API 1.0.0 (Update 143), @figma/plugin-typings 1.143.0, REST API as of 2026-10-22; checked 23 December 2026"
 metadata:
   documents: figma
-  version: plugin-typings 1.142.0
-  checked: "2026-10-23"
+  version: plugin-typings 1.143.0
+  checked: "2026-12-23"
 allowed-tools: Read, Grep, Glob, Bash, WebFetch
 ---
 
@@ -18,14 +18,14 @@ What an agent must know about Figma itself to run or reason about a pipeline tha
 
 | Thing | Version | Date | Source |
 |---|---|---|---|
-| Plugin API (manifest `api`) | `1.0.0`, latest entry Update 141 | 2026-10-15 | [plugin updates](https://developers.figma.com/docs/plugins/updates/) |
-| `@figma/plugin-typings` | 1.142.0 (Toghen builds against ^1.142.0) | 2026-10-16 | npm `@figma/plugin-typings` |
+| Plugin API (manifest `api`) | `1.0.0`, latest entry Update 143 | 2026-11-18 | [plugin updates](https://developers.figma.com/docs/plugins/updates/) |
+| `@figma/plugin-typings` | 1.143.0 (figma 0.2.1 builds against ^1.143.0) | 2026-11-19 | npm `@figma/plugin-typings` |
 | REST API | `/v1` and `/v2` endpoints, changelog to 2026-10-22 | 2026-10-22 | [REST changelog](https://developers.figma.com/docs/rest-api/changelog/) |
-| REST OpenAPI spec | `@figma/rest-api-spec` 0.46.0 | 2026-10-22 | npm `@figma/rest-api-spec` |
-| Figma MCP server | unversioned; `use_figma` beta since 2026-03-24 | read 2026-10-23 | [tools and prompts](https://developers.figma.com/docs/figma-mcp-server/tools-and-prompts/) |
+| REST OpenAPI spec | `@figma/rest-api-spec` 0.47.0 | 2026-10-30 | npm `@figma/rest-api-spec` |
+| Figma MCP server | unversioned; `use_figma` beta since 2026-03-24 | read 2026-12-23 | [tools and prompts](https://developers.figma.com/docs/figma-mcp-server/tools-and-prompts/) |
 | Toghen's measurements | `measured_behaviour.md`, sections 1 to 15 | 2026-08-03 to 2026-10-22 | [measured behaviour](https://codeberg.org/Toghen/figma/src/branch/main/.reference/figma/measured_behaviour.md) |
 
-Checked on 23 October 2026. If Figma has published an update since, check its entry in the plugin updates list before trusting a detail below.
+Checked on 23 December 2026; what is said of Toghen on 24 December, against figma 0.2.1. If Figma has published an update since, check its entry in the plugin updates list before trusting a detail below. Update 142 brings 3D transforms, in beta (`transform3d`, `transformOrigin`, `scene3d`); Toghen writes none ([update 142](https://developers.figma.com/docs/plugins/updates/2026/11/12/version-1-update-142/)).
 
 **Which source wins.** Where Toghen measured something in a real file, the measurement holds over the docs, and this skill says so. Where Figma documented something Toghen has not measured, the docs hold, marked *documented*.
 
@@ -48,7 +48,7 @@ Read the one the task needs:
 | Shared plugin data | read and write | read, with `plugin_data=shared` | through `use_figma` |
 | Unattended (CI) | no | yes | no (a person's session, beta, rate limited) |
 
-Sources: [how plugins run](https://developers.figma.com/docs/plugins/how-plugins-run/), [file endpoints](https://developers.figma.com/docs/rest-api/file-endpoints/), [variables endpoints](https://developers.figma.com/docs/rest-api/variables-endpoints/), [MCP server](https://developers.figma.com/docs/figma-mcp-server/), [get started with MCP](https://help.figma.com/hc/en-us/articles/39216419318551-Get-started-with-the-Figma-MCP-server).
+Sources: [how plugins run](https://developers.figma.com/docs/plugins/how-plugins-run/), [file endpoints](https://developers.figma.com/docs/rest-api/file-endpoints/), [variables endpoints](https://developers.figma.com/docs/rest-api/variables-endpoints/), [MCP server](https://developers.figma.com/docs/figma-mcp-server/).
 
 This is why Toghen's command line has no Figma sign-in: no credential lets an outside process build a component set. Toghen reaches a file through its own plugin, open in the editor, with the command line talking to the plugin's UI over a localhost socket. The person who opened the plugin is the authentication.
 
@@ -60,7 +60,7 @@ This is why Toghen's command line has no Figma sign-in: no credential lets an ou
 - **Variables REST API:** "full members of Enterprise orgs" for every endpoint, reads included ([variables endpoints](https://developers.figma.com/docs/rest-api/variables-endpoints/)).
 - **Libraries** (publish components, styles, variables): Professional and up ([plans table](https://help.figma.com/hc/articles/360040328273)).
 - **Extended collections:** Enterprise ([working with variables](https://developers.figma.com/docs/plugins/working-with-variables/)).
-- **MCP canvas writing:** Professional, Education, Organization or Enterprise; a Full seat to write outside your drafts; edit access to the file ([write to canvas](https://developers.figma.com/docs/figma-mcp-server/write-to-canvas/)).
+- **MCP canvas writing:** Professional, Education, Organization or Enterprise, and edit access to the file ([write to canvas](https://developers.figma.com/docs/figma-mcp-server/write-to-canvas/)); a Full seat to write outside your drafts ([MCP FAQ](https://help.figma.com/hc/en-us/articles/39252411778583-Figma-MCP-server-FAQs)).
 
 ## The plugin's manifest
 
@@ -111,7 +111,7 @@ Under `dynamic-page`, only the current page is loaded ([accessing the document](
   - an imported component's node id changes between calls;
   - imported objects cannot be `remove()`d. With the library not enabled, unused imports dropped out within minutes.
 - *Measured:* a style has no `getPublishStatusAsync` at runtime, although the typings give it one. An imported variable's `getPublishStatusAsync` throws.
-- **In Toghen (figma 0.1.22):** a run takes names from a library only when `--use "<library name>"` declares it, by the name the target's lock holds; it imports by the lock's keys. Preferred values by `name=` are refused by name in Figma until the desktop app shows Figma takes a resolved component's key, local ones included; write `key=`. The commands are `toghen:pipeline`'s.
+- **In Toghen (figma 0.2.1):** a run takes names from a library only when `--use "<library name>"` declares it, by the name the target's lock holds; it imports by the lock's keys. Preferred values by `name=` are refused by name in Figma until the desktop app shows Figma takes a resolved component's key, local ones included; write `key=`. The commands are `toghen:pipeline`'s.
 - **A library collection's mode is not pinned in Figma yet.** No API imports a collection by key: the route would be to import one of its variables by key, read its collection (*measured:* it comes with its modes, `remote: true`), and call `setExplicitVariableModeForCollection` on it. Importing is measured; pinning a remote collection is not. So Toghen refuses a `modes` line naming a `--use` library's collection, a dry run as a real one: `… a library collection's mode ("<collection>" in library "<library>") is not measured in Figma yet; pin it on FigCraft, or use a local collection`. FigCraft pins it.
 
 ## Undo: trust the measurement, not the docs
@@ -122,7 +122,7 @@ Under `dynamic-page`, only the current page is loaded ([accessing the document](
 
 ## Automation limits
 
-- **Nothing writes a Figma canvas unattended.** The Plugin API needs an open editor and a person who launched the plugin. `use_figma` needs a person's signed-in MCP client and is beta, to become usage-based paid ([write to canvas](https://developers.figma.com/docs/figma-mcp-server/write-to-canvas/)).
+- **Nothing writes a Figma canvas unattended.** The Plugin API needs an open editor and a person who launched the plugin. `use_figma` needs a person's signed-in MCP client and is beta, to become usage-based paid ([MCP FAQ](https://help.figma.com/hc/en-us/articles/39252411778583-Figma-MCP-server-FAQs)).
 - **REST is the only unattended door**, and it reads only, except the Enterprise variables `POST`. A CI job can read a file, render images, read shared plugin data (stamps) and receive webhooks.
 - **Webhooks:** `LIBRARY_PUBLISH` lists the components, styles and variables created, modified and deleted; `FILE_UPDATE` fires within 30 minutes of editing inactivity ([webhook events](https://developers.figma.com/docs/rest-api/webhooks-events/)). A CI job can react to a publish without polling.
 - **Personal access tokens last at most 90 days**; plan access tokens (Organization, Enterprise) are not tied to a person ([REST changelog](https://developers.figma.com/docs/rest-api/changelog/)). A pipeline secret expires; plan for it.
@@ -136,7 +136,7 @@ Under `dynamic-page`, only the current page is loaded ([accessing the document](
 | `triggerUndo` | reverts to last commit | reverted past it, 5 of 6 trials | the measurement |
 | Whole-document search | `loadAsync` per page is the dynamic-page route | plugin still needs `loadAllPagesAsync` for document-wide `findAllWithCriteria`; `use_figma` does not | the measurement: search per page |
 | Style publish status | every style has `getPublishStatusAsync` (typings) | absent at runtime | the measurement |
-| Slot wiring key | guide: `slotContentId`; typings 1.142.0 and the `SlotNode` page: not listed | `slotContentId` is what Figma uses | the guide and the measurement |
+| Slot wiring key | guide: `slotContentId`; typings 1.143.0 and the `SlotNode` page: not listed | `slotContentId` is what Figma uses | the guide and the measurement |
 | `layoutWrap` on a vertical frame | allowed since Update 140 | accepted, measured before the docs said so | both agree now |
 | Pattern fills | settable with `setFillsAsync` since Update 123 | an older note said they cannot be set | the docs; the note is stale |
 | Mode limits | Professional 10, Organization 20 | 10 on Professional, measured | both; Toghen uses 10 everywhere |
