@@ -328,3 +328,28 @@ FigCraft ran headless, against `figcraft-cli` 0.21.0 and 0.20.0, but for the fre
 - **An artboard's instance keeps a property's old default in FigCraft,** and the run says `0 steps`. FigCraft gives an instance its values when it is made: `component.editProperty` by hand leaves it too. Now in `toghen-target.md`, with the way out: give the value on the instance.
 - Read in figma's decisions, and run: an instance that follows a property and is swapped by hand in one member of a set is not seen; nor is one that 0.2.0 left on the old component after a new default. Both say `0 steps`, with `--overwrite-drift` too. Now in `toghen-target.md`, with the way out: delete the instance, and the next run makes it again.
 - **A `--library` file that does not open stops a headless run with no word of the save.** After `Writing into design/app.figcraft headless, …` comes `not a valid FigCraft file: …` alone, exit 1, a dry run and 0.2.0 the same. So for a `--library` that is the target itself. figma's decisions say that every headless run that stops says that the file was not saved, a library that does not open included.
+
+## Measured again: figma 0.3.0, lib, postcss and query 0.4.0 (24 December 2026)
+
+**Status:** done on the builds of these versions, before their release. The version of the plugin is moved at the release.
+
+**Why.** The maintainer ruled on what the review of December 2026 left open, and the packages now do what he ruled. The skills teach it as it is after the review of that work. FigCraft stays at 0.21.0 and Figma's pins do not move. The skills say nothing of gosfuig, so its changes touch no line here.
+
+**How it was checked.** On the integration builds, not from npm, with synthetic files, headless against `figcraft-cli` 0.21.0 and 0.20.0. The worked example was written out of `example.md` and `commands.md` and run whole, its library scripts too, twice on each: every command exits 0, and the second run saves the same bytes. Each change below was run from the input that shows it, twice; where it writes, the second run planned nothing. A file built by figma 0.2.1 was taken to 0.3.0.
+
+**Not run:** Figma, and the FigCraft app. What the skills say of a `TIMING`, an `EASING` and a `COLOR_OPACITY` in Figma, of `maxLines` refused there, of the plugin's screen at ten modes, and of a live run's lock entry is read in figma's documents and code. The rows that these versions did not change were not run again. The packages from npm are to be run once they are out.
+
+**What a reader must now know,** and where a skill says it:
+
+- **A file built before needs one run with `--allow-breaking`** (ruling 38) where a token is computed over what one modifier changes: `breaking: "bg/mixed" moves from "Kit" to "theme"; the old variable is removed.` Without the flag the run stops, `design/kit.figcraft was not saved`. With it, the component's fields follow and the next run plans nothing. In a library, the file that uses it bound the new variable after its next `--use` run.
+- **A FigCraft file that holds an easing cannot be opened by 0.20.0** (ruling 20): ``not a valid FigCraft file: unknown variant `easing`, …``, exit 1. The way back was run: the token taken out, one run on 0.21.0 with `--prune --allow-breaking`, and 0.20.0 opens the file.
+- **`--prune` on variables and styles** (17), what it lists, what it never lists, and that `variables` takes it.
+- **Hand edits:** a style's name and a set's description are the file's (36, 18); a change that does not fit a layout changed by hand stops the build (33); ten modes (15); two documents in one file (16).
+- **What `check` refuses more** (31, 32), and what it passes though FigCraft never settles.
+- **A slot's limits in FigCraft 0.21.0** (21). No dry run foresees an artboard that overfills a slot. The first run on an older set writes the limits and still says `0 steps`.
+- **Tokens:** no dot in a name, `$extends`, `$root`, `$ref`, a `$value` replaced whole, `uncomputable:` in `toghen-query check`, names with spaces in double quotes.
+- **CSS:** the messages on a part that gives a composite whole and on two modifiers that set one property, and the comment a mixin leaves.
+
+**What the measurement corrected on the way.** A changed document `name` leaves a second base collection, but does not stop a build as `is ambiguous`: only a changed `--collection` does.
+
+**Closes,** of the entry before this, *What the measurement found in the tools*: the wrong line on a changed `--collection`, `lock --dry-run` on a file that does not exist, a `--library` that does not open and says nothing of the save, and a property's old default on an instance, but for the instances in a file that uses a library and those left behind by 0.2.1. An instance swapped by hand in one member of a set stays unseen.
