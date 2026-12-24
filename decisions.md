@@ -367,3 +367,5 @@ FigCraft ran headless, against `figcraft-cli` 0.21.0 and 0.20.0, but for the fre
 - A layout changed by hand stops the build for a field the file adds. A new value for a field it already gave is kept as drift, and the run goes on.
 - postcss's warning under `references: 'var'` (`with a value that is not the one of the two together`) comes for a plain token, not for a text style alone, and names `bind: 'chain'`.
 - Said nowhere before: in CSS a text style with no letter spacing writes `normal` over the one at rest.
+
+**Added before the release, 24 December 2026.** figma 0.3.0 gained a last fix after the skills were measured: a component that extends another keeps its parts' values in every context, an inherited style is bound to its variables, and a renamed document's message names `--collection`. `messages.md` has the changed line and two new warnings, taken from figma's code and tests; they were not run again through the skills.
