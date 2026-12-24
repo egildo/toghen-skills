@@ -1,6 +1,6 @@
 # A worked example: `mini`
 
-*A synthetic design system. On 24 December 2026 all of it ran at figma 0.2.1, lib 0.3.0, postcss 0.3.0 and query 0.3.1, from npm: the checks, the CSS build, and the FigCraft runs headless with `FIGCRAFT_NO_SYSTEM_FONTS=1`, against `figcraft-cli` 0.21.0 and 0.20.0, each twice, with one output for both. It ended as below. The Figma runs were not made; what they should end with is read from the code.*
+*A synthetic design system. On 24 December 2026 all of it ran on the builds of figma 0.3.0 and lib, postcss and query 0.4.0, before their release: the checks, the CSS build, and the FigCraft runs headless with `FIGCRAFT_NO_SYSTEM_FONTS=1`, against `figcraft-cli` 0.21.0 and 0.20.0, each twice, with one output for both. It ended as below. The Figma runs were not made; what they should end with is read from the code.*
 
 ## The files
 
@@ -201,7 +201,7 @@ FRAME Page layoutMode=VERTICAL layoutSizingHorizontal=HUG layoutSizingVertical=H
 
 ```sh
 pnpm tokens:check     # incomplete: (none), holes: (none), non-factorable: (none), same-css-name: (none),
-                      # unresolvable: (none), collisions: (none)
+                      # unresolvable: (none), uncomputable: (none), collisions: (none)
 pnpm figma:lint       # 2 files read: no errors
 pnpm css              # dist/mini.css; no [object Object], no t( or toghen( left
 pnpm exec toghen-figma members tokens/mini.resolver.json components/chip.component.kdl

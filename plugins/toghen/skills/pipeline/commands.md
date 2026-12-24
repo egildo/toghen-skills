@@ -1,6 +1,6 @@
 # Commands, flags and exit codes
 
-*Pinned to `@toghen/figma` 0.2.1, `@toghen/query` 0.3.1 (0.1.0 was 0.2.0 before the split) and `@toghen/postcss` 0.3.0, checked 24 December 2026: against the usage text both commands print, from npm, and on the worked example. The authority is the usage text in `figma/cli/main.ts` and `figma/reference.md` (*The command line: toghen-figma*, *Into FigCraft*, *Headless*, *The lock*).*
+*Pinned to `@toghen/figma` 0.3.0, `@toghen/query` 0.4.0 (0.1.0 was 0.2.0 before the split) and `@toghen/postcss` 0.4.0, checked 24 December 2026 on their builds before the release: against the usage text both commands print, and on the worked example. The authority is the usage text in `figma/cli/main.ts` and `figma/reference.md` (*The command line: toghen-figma*, *Into FigCraft*, *Headless*, *The lock*).*
 
 ## How to call it
 
@@ -12,7 +12,7 @@
 ## `toghen-figma`
 
 ```
-toghen-figma variables  <entry.json>…          [--name <n>] [--overrides <map.json>] [--collection <n>] [--dry-run] [--allow-breaking] [--overwrite-drift] [--verbose] [--figcraft <port> | --figcraft-file <path.figcraft>] [--library <library>]
+toghen-figma variables  <entry.json>…          [--name <n>] [--overrides <map.json>] [--collection <n>] [--dry-run] [--allow-breaking] [--overwrite-drift] [--prune] [--verbose] [--figcraft <port> | --figcraft-file <path.figcraft>] [--library <library>]
 toghen-figma components <file.kdl>…            [--resolver <entry.json>] [--name <n>] [--overrides <map.json>] [--input <doc>] [--page <n>] [--dry-run] [--allow-breaking] [--overwrite-drift] [--skip-unchanged] [--prune] [--verbose] [--figcraft <port> | --figcraft-file <path.figcraft>] [--library <library> | --use <library>…]
 toghen-figma sync       <entry.json>… <file.kdl>… [--name <n>] [--overrides <map.json>] [--collection <n>] [--input <doc>] [--page <n>] [--dry-run] [--allow-breaking] [--overwrite-drift] [--skip-unchanged] [--prune] [--verbose] [--figcraft <port> | --figcraft-file <path.figcraft>] [--library <library> | --use <library>…]
 toghen-figma check      <entry.json>… <file.kdl>… [--name <n>] [--overrides <map.json>] [--input <doc>]
@@ -46,10 +46,10 @@ A `<library>` is the library's name as Figma names it, or, with `--figcraft` or 
 | `--input <doc>` | components, sync, check, members | The data an artboard reads with `(input)`: a resolver-like document. Refused when no artboard file is given. One per run |
 | `--dry-run` | variables, components, sync; lock in FigCraft | Plans everything, writes nothing. Saves nothing headless |
 | `--verbose` | variables, components, sync | Lists every skip of a plan, `unchanged: <path>` included, with no list cut at ten, every style a plan writes as `create <path>`, `update <path>: <fields>` or `restamp <path>`, and every patch of a component set as `patch <member> <address>: <fields>`. Without it, a plan lists the rows of every cause but `unchanged`, ten per cause, and every `drifted` one |
-| `--allow-breaking` | variables, components, sync | Takes the steps that break instances or delete a mode. The person's call |
+| `--allow-breaking` | variables, components, sync | Takes the steps that break instances, delete a mode or remove a variable or style. The person's call. A file built by figma 0.2.1 or earlier may need one run with it (`SKILL.md`, *Drift*) |
 | `--overwrite-drift` | variables, components, sync | Writes the source over every hand edit. All or nothing. The person's call |
 | `--skip-unchanged` | components, sync | Leaves unread each set and artboard whose stamp holds the fingerprint of what this run would write for it, and says `unchanged, its fingerprint the same; not read`. Every real run stamps the fingerprint. It trusts it: a hand edit in a skipped set or artboard is not looked for, so keep a run without it for that. A new Toghen version reads everything once: run one real run after upgrading. In FigCraft a dry run with it reads a frame's insides only where it compares it |
-| `--prune` | components, sync | The files given are the whole system for the file the run writes. Each set and artboard Toghen made there that none declares has no source: listed as `breaking:`; a dry run that lists any exits 1; a real run stops unless `--allow-breaking` is given too, and with it removes them at its end. A page left empty stays. Give it every file, or it takes the ones left out for gone |
+| `--prune` | variables, components, sync | The files given are the whole system for the file the run writes. `components` and `sync` list each set and artboard Toghen made there that none declares; `variables` and `sync` each variable and style whose token is gone. Listed as `breaking:`; a dry run that lists any exits 1; a real run stops unless `--allow-breaking` is given too, and with it removes them at its end, the variables and styles only when no step failed. An empty page or collection stays. Give it every file, or it takes the ones left out for gone. With `--library` it cleans the library, whose variables other files may use |
 | `--figcraft <port>` | variables, components, sync, lock | Runs into the file FigCraft shows, through `127.0.0.1:<port>`. The run finds FigCraft's control token by itself (*Environment*, below) |
 | `--figcraft-file <path.figcraft>` | variables, components, sync, lock | Runs into that file with no app, through `figcraft-cli mcp --headless` (0.19.0 or later), and saves it if the run completes. The path must end in `.figcraft`, and its folder must exist before the run starts. A link to a file that does not exist is refused |
 | `--library <library>` | variables, components, sync | Builds in the library file, then fills the target's lock. Figma: the library's name; a person publishes and accepts. FigCraft: its `.figcraft` file; the run publishes and saves it, enables it in the target, accepts its updates and writes the lock |
@@ -59,9 +59,9 @@ A `<library>` is the library's name as Figma names it, or, with `--figcraft` or 
 
 | Command | 0 | 1 |
 |---|---|---|
-| `variables`, `components`, `sync` | Every step succeeded (a dry run with breaking steps listed included, but for `--prune`) | Anything failed: arguments, a file, the check, component files naming each other in a cycle, a stopped plan, a refused breaking step, a refused write, the plugin gone, a component not built, a `--figcraft-file` or built `--library` whose folder does not exist, a `--use` file that does not exist, a headless request not answered in time, a headless save that failed; and a dry run with `--prune` that lists a set or artboard with no source |
+| `variables`, `components`, `sync` | Every step succeeded (a dry run with breaking steps listed included, but for `--prune`) | Anything failed: arguments, a file, the check, component files naming each other in a cycle, a stopped plan, a refused breaking step, a refused write, the plugin gone, a component not built, a `--figcraft-file` or built `--library` whose folder does not exist, a `--use` file that does not exist, a headless request not answered in time, a headless save that failed; and a dry run with `--prune` that lists anything with no source |
 | `check`, `members` | No file has an error | A file has an error or cannot be read |
-| `lock` | Figma: keys copied. FigCraft: enabled, accepted and the lock written, or, in a dry run, what waits said | The plugins or FigCraft did not answer, or the lock was not written |
+| `lock` | Figma: keys copied. FigCraft: enabled, accepted and the lock written, or, in a dry run, what waits said | The library's file does not exist (a dry run too), the plugins or FigCraft did not answer, or the lock was not written |
 
 ### Environment
 
@@ -86,7 +86,7 @@ Useful queries in a pipeline (`query/guide.md`):
 
 | Query | Answers |
 |---|---|
-| `check` | Holes, tokens incomplete in some mode, non-factorable tokens, tokens whose paths give one custom property, references that do not resolve in some mode (a cycle included), the collisions `load` found. Exit 1 for any but collisions |
+| `check` | Holes, tokens incomplete in some mode, non-factorable tokens, tokens whose paths give one custom property, references that do not resolve in some mode (a cycle included), values that cannot be computed in some mode, the collisions `load` found. Exit 1 for any but collisions |
 | `system` | Modifiers, contexts, defaults, modes built; with a map, its hash and unused keys |
 | `value <path> across` | One row per mode, with the core's error on a row it throws for |
 | `parts <group> axes` | The axes a component's parts give it, the ones a component file takes |
@@ -94,9 +94,11 @@ Useful queries in a pipeline (`query/guide.md`):
 | `css <path>` | A token's custom property name, with or without the collection: `css surface.page` and `css mini.surface.page` both answer `--surface-page`. A path that names no token, or a group, is an `error: …`, exit 1 |
 | `css <--property> <modifier>` | The custom property of a link: `css --surface-page theme` answers `--surface-page--theme`. A part axis goes in the modifier's place too. A first word that is no token's property, or a second that is no modifier and no axis, is an `error: …`, exit 1 |
 
+A name with a space is one word, in double quotes where the query is one shell word: `toghen-query --doc … 'value "brand colors.dark blue" "color scheme=high contrast"'`, or `value 'brand colors.dark blue'`. Two modifiers are two words, `value <path> how theme=dark density=compact`; quoted as one word, `how` refuses them. Without `how` such a mode needs `--build product`. Put a path with `$root` in single quotes, or the shell takes it for a variable. `value`, `type` and `refs` take a path with the collection or without.
+
 The flags may stand before or after the query. From the query's first word on, a `--word` is the query's unless it is one of the flags, so `css --surface-page theme` needs no `--` before it. After `--`, every word is the query's.
 
-Exit, for one query: 0 for an answer, `help` included; 1 for an `error: …`, a usage error, an unknown command, a word the query does not take, `--doc` together with `--tokens`, an `across` with a row the core threw for, or a `check` with `incomplete`, `holes`, `non-factorable`, `same-css-name` or `unresolvable` entries (collisions do not fail it). A replayed `--session` exits 1 when it differs; the prompt exits 0; 2 when no document is given, or when the document, the overrides map or the `--build` cannot be read.
+Exit, for one query: 0 for an answer, `help` included; 1 for an `error: …`, a usage error, an unknown command, a word the query does not take, a double quote not closed, `--doc` together with `--tokens`, an `across` with a row the core threw for, or a `check` with `incomplete`, `holes`, `non-factorable`, `same-css-name`, `unresolvable` or `uncomputable` entries (collisions do not fail it). A replayed `--session` exits 1 when it differs; the prompt exits 0; 2 when no document is given, or when the document, the overrides map or the `--build` cannot be read.
 
 ## The CSS build
 
@@ -176,7 +178,7 @@ pnpm figma:sync --allow-breaking
 
 With npm it is `npm run figma:sync -- --allow-breaking`. pnpm hands a `--` on to the command, and the run ends with `unknown option -- for sync`.
 
-`--prune` in a check is safe: it lists, and fails the check, but removes nothing without `--allow-breaking`. `figcraft:file:quick` answers in seconds once a real run has stamped the fingerprints, and does not look for hand edits; `figcraft:file:check` reads everything, finds hand edits, and fails on a set or artboard whose source is gone.
+`--prune` in a check is safe: it lists, and fails the check, but removes nothing without `--allow-breaking`. `figcraft:file:quick` answers in seconds once a real run has stamped the fingerprints, and does not look for hand edits; `figcraft:file:check` reads everything, finds hand edits, and fails on a set, artboard, variable or style whose source is gone.
 
 ## A CI job
 
@@ -190,4 +192,4 @@ Figma cannot run in CI. FigCraft files can.
 - run: pnpm figcraft:file
 ```
 
-The first line fails when `toghen-query check` lists incomplete tokens, holes, non-factorable tokens, tokens of one custom property, or references that do not resolve. It passes with collisions, which `load` reports as advice. To fail on them too, read the output: a clean section reads `collisions: (none)`, one with entries is a bare `collisions:` with them beneath (`pnpm --silent tokens:check > query.txt && ! grep -qE '^collisions:\s*$' query.txt`). A first-ever `figcraft:file:check` may hold the artboard: the chip its component file would create counts as present (see the skill, *Dry run first*).
+The first line fails when `toghen-query check` lists incomplete tokens, holes, non-factorable tokens, tokens of one custom property, references that do not resolve, or values that cannot be computed. It passes with collisions, which `load` reports as advice. To fail on them too, read the output: a clean section reads `collisions: (none)`, one with entries is a bare `collisions:` with them beneath (`pnpm --silent tokens:check > query.txt && ! grep -qE '^collisions:\s*$' query.txt`). `figcraft:file:check` fails too after a token is deleted, until a person runs `pnpm figcraft:file --prune --allow-breaking`. A first-ever `figcraft:file:check` may hold the artboard: the chip its component file would create counts as present (see the skill, *Dry run first*).
