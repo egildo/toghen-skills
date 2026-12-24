@@ -2,7 +2,7 @@
 name: figcraft
 description: Use when Toghen writes into FigCraft, the open-source Rust design app with Figma's model (github storytold/figcraft) — `toghen-figma variables | components | sync | lock` with `--figcraft <port>` or `--figcraft-file <path.figcraft>` — or when reading what such a run left behind: its messages, the `-toghen` divider, `toghen.stamp` layer data, drift, the lock, and what Toghen builds in FigCraft and refuses by name. Covers the pinned file, write-then-bind as Toghen meets it, headless runs in CI, FigCraft libraries (`--library <file.figcraft>`, `lock`, `--use`, keys, preferred values by name, a library collection's mode in `modes`), instance sizes on an artboard, and the few driving essentials a reader needs. For driving FigCraft itself, use `artcraft:figcraft`. Not the Figma plugin of the same name.
 license: MIT
-compatibility: Documents FigCraft 0.21.0 (app and figcraft-cli), docs tag v0.21.0, through Toghen @toghen/figma 0.2.1; checked 24 December 2026 with figma 0.2.1 from npm, headless against figcraft-cli 0.21.0 and 0.20.0; one live run into the 0.21.0 app, on 23 December with the build that became figma 0.2.0
+compatibility: Documents FigCraft 0.21.0 (app and figcraft-cli), docs tag v0.21.0, through Toghen @toghen/figma 0.3.0; checked 24 December 2026 with the build of figma 0.3.0 before its release, headless against figcraft-cli 0.21.0 and 0.20.0; one live run into the 0.21.0 app, on 23 December with the build that became figma 0.2.0
 metadata:
   documents: figcraft
   version: "0.21.0"
@@ -17,8 +17,8 @@ allowed-tools: Bash Read
 | App | FigCraft 0.21.0 (16 December 2026) | `gh release list -R storytold/figcraft` |
 | Command line | `figcraft-cli` 0.21.0; a headless run needs 0.19.0 or later | the same release |
 | Docs | tag `v0.21.0` | `docs/` in the repository at the tag, never `main`; the command list in `.reference/skills-research/figcraft-commands-0.21.0.txt` |
-| Toghen | `@toghen/figma` 0.2.1; what each version changed is in [toghen-target.md](toghen-target.md), *Since 0.1.0* | `figma/specs.md`, *FigCraft*; `figma/reference.md`, *Into FigCraft*, *Headless*, *Libraries in FigCraft*, *The lock* |
-| Checked | 24 December 2026, from npm and with synthetic files, headless against `figcraft-cli` 0.21.0 and 0.20.0. With figma 0.2.1: syncs, library, `--use` and `lock` runs, each twice, and what 0.2.1 changed. With 0.2.0: the other hand edits, refusals and messages. Both versions of FigCraft gave the same results except where a sentence names one. Live, one run into the 0.21.0 app, on 23 December, with the build that became 0.2.0; the messages about a tab that moves were read, not run | the skills repository's `decisions.md`, 24 December 2026, and its earlier entries for what older versions did |
+| Toghen | `@toghen/figma` 0.3.0; what each version changed is in [toghen-target.md](toghen-target.md), *Since 0.1.0* | `figma/specs.md`, *FigCraft*; `figma/reference.md`, *Into FigCraft*, *Headless*, *Libraries in FigCraft*, *The lock* |
+| Checked | 24 December 2026, with synthetic files, headless against `figcraft-cli` 0.21.0 and 0.20.0. With the build of figma 0.3.0 before its release: syncs, library, `--use` and `lock` runs, each twice, and what 0.3.0 changed. With 0.2.0 and 0.2.1, from npm: the other hand edits, refusals and messages. Both versions of FigCraft gave the same results except where a sentence names one. Live, one run into the 0.21.0 app, on 23 December, with the build that became 0.2.0; the messages about a tab that moves were read, not run | the skills repository's `decisions.md`, 24 December 2026, and its earlier entries for what older versions did |
 
 FigCraft runs no Figma plugin, so Toghen reaches it from its command line. It uses FigCraft's own control socket, or a headless `figcraft-cli mcp --headless` with no app. The plans, the dry run, the stamps and the report are the Figma run's; only the reads and the writes are FigCraft's.
 
@@ -46,7 +46,7 @@ Enough to follow a run and check its result. The full material, with the field t
 - **MCP.** `figcraft-cli mcp --headless` is a long session with no window. It takes `--automation-read-root` and `--automation-write-root`, the folders it may read and write, and does not start without both. Without `--headless`, `mcp` goes to the open app if, when it starts, the person lets agents use it (*Preferences › AI agents…*, off by default), and is headless otherwise. `--attach <port>` wraps the control socket, and is deprecated. In a session, `run_command {command, params}` runs the same commands, `open_file` and `save_file` handle the file. An MCP call is an agent's, so `doc.list` gives it each file's `id` and name and no `path`; over the socket, a call that names no `agent` gets the paths.
 - **One-shot scripts.** `figcraft-cli run <script> [--in f] [--out f]` is all-or-nothing: a step that fails takes back the document's edits and skips the save. The script holds `{"command", "params"}` objects, in a JSON array or one a line. To save over the file it reads, name it in both and add `--in-place`; without it the run is refused, exit 2. Toghen does not use it.
 
-**Versions.** Keep the app and `figcraft-cli` on one version.
+**Versions.** Keep the app and `figcraft-cli` on one version, 0.21.0 or later where the tokens hold a `cubicBezier`. **FigCraft 0.20.0 cannot open a file that holds an easing:** ``not a valid FigCraft file: unknown variant `easing`, expected one of `color`, `number`, `string`, `boolean` ``. Toghen writes one from 0.21.0 on, and with 0.20.0 skips the token (`unsupported token type cubicBezier`). To go back, take the tokens out and run once on 0.21.0 with `--prune --allow-breaking`.
 
 **The pinned batch.** A command acts on the tab the window shows, never on a file it names, and tabs move. Every Toghen write is one request:
 
@@ -78,7 +78,7 @@ Over the socket it also names the `window`. One batch is one undo step, rolled b
 - It prints `Writing into <path> headless, with figcraft-cli <version>.`
 - It opens the file, or starts a new one when the path has none. The folder must exist: a missing one stops the run before it starts, `--figcraft-file <path>: the folder <folder> does not exist, …`. So does a link that leads to no file: `--figcraft-file <path>: a link to a file that does not exist, …`.
 - **It gives up on a silent session.** `initialize` is waited for 60 s, every later request 10 minutes; then the run stops, exit 1: `<cli> mcp did not answer <command> within <s> s, so the session was stopped`.
-- **It saves whole or not at all.** `Saved <path>.` comes only after every step and the stamps. A run that stops after `Writing into …` says `<path> was not saved: the run did not complete.`, exits 1, and leaves the file on disk as it was. One stopped by a `--library` file that does not open, or that is the target itself, prints that reason alone. A dry run never saves.
+- **It saves whole or not at all.** `Saved <path>.` comes only after every step and the stamps. A run that stops after `Writing into …` says `<path> was not saved: the run did not complete.`, exits 1, and leaves the file on disk as it was. A dry run never saves, and does not say so when it stops.
 - An app that has the file open loads the saved one by itself, unless its tab holds unsaved edits (*documented*, 0.21.0). Ask the person to save or drop those first.
 - **Fonts are the machine's.** `FIGCRAFT_NO_SYSTEM_FONTS=1` in the environment narrows them to FigCraft's own on every machine. A text style naming a system family then takes the next family of its list (`"mini.type.label" uses "Inter": "Helvetica Neue" is not available in Figma.`), or is skipped (`"mini.type.body" has no family Figma can load: "Helvetica Neue" is not available.`).
 - This is the CI route: Figma cannot run in CI, but a `.figcraft` file can be synced and committed.
@@ -108,7 +108,8 @@ toghen-figma sync tokens/mini.resolver.json components/*.component.kdl --figcraf
 
 - **A dry run** builds, publishes, enables and accepts nothing. It says whether the target has the library enabled and what updates wait. It finds the library by the id the target's lock holds, so one that moved reads `Dry run: "<target>" has the library at <old path>; a run would point it at <path>.`
 - **A failed build publishes nothing** and leaves the target untouched.
-- **`lock`** does step 4 alone: `toghen-figma lock design/kit.figcraft --figcraft-file design/app.figcraft`. Use it after publishing by hand. It takes `--dry-run`.
+- **`lock`** does step 4 alone: `toghen-figma lock design/kit.figcraft --figcraft-file design/app.figcraft`. Use it after publishing by hand. It takes `--dry-run`. A file that does not exist stops both: `lock <path>: there is no file <absolute path>; nothing was written`.
+- **`--prune` with `--library`** removes from the library the variables and styles no token has any more, which other files may use: their locks keep the keys until their next `lock` or `--use` run.
 
 **The lock in FigCraft** has the shape of Figma's (`reference.md`, *The lock*), kept in the record on the `-toghen` divider. Its entry is keyed by the library file's name without `.figcraft` (`kit`), and holds the library's `id`, and no path, beside the components, styles and variables. Every run is given the path again. FigCraft's own link to the library, in the same file, stays absolute.
 
@@ -161,23 +162,32 @@ FigCraft unhooks a variable when another plain value is written to the bound fie
   - the grid cell of a child that is hidden or absolute.
 - **Ids can come back.** FigCraft reuses variable and style ids (the highest in use plus one), so each record entry notes what it was written on. An entry that no longer matches is dropped. Node ids never come back.
 - **A bound paint's opacity is compared too:** one set by hand is drift on `"fills"`. One equal to the colour's own alpha is taken away with no word, as an old run's.
+- **A slot's limits** are read from FigCraft from 0.21.0. For 0.20.0, which takes none, they are kept in `toghen.unreported`, and a run on 0.21.0 writes them. A slot's description is always kept there: a hand change to it is not seen.
 - **Drift.** A value changed by hand is drift: kept, and reported on every run as `"<field>" was changed in Figma since Toghen wrote it, and was left as it is`. The wording names Figma in both targets. It covers a layer's wiring to a property, its pinned modes, a line's cap and an exposed instance too. `--overwrite-drift` writes over it.
+- **Not drift, and written over:** a variable's or a style's name, and a set's description, each with a `warning:`. 0.20.0 does not report a set's description, so nothing is said there.
+- **A layout changed by hand is kept,** and a file that then asks for what only its own layout holds (a padding, a place in a grid) stops the build of that set, naming the layer: put the layout back, or `--overwrite-drift`.
+- **Layers placed by constraints** (`STRETCH`, `SCALE`, `MAX`, `CENTER`) go back to the file's place when a run resizes their frame. A frame resized earlier in the run, by a new value of a variable or a nested component, still makes them read as drift: `--overwrite-drift` settles it.
 - **A lost record** (the divider deleted, the *Toghen stamps* step undone, a killed run) makes the next run a first run, which adopts existing objects by name.
 - **An unchanged source plans nothing and writes nothing:** `0 steps · 0 created · 0 updated · 0 deleted`, `Variable plan: 0 creates · 0 updates · <n> skips (<n> unchanged)`. Headless, the file stays byte for byte the same. A target's bytes change where a `--library` run follows a `--use` or `lock` run, or the other way: its lock says which of the two wrote it. What is planned again all the same:
-  - after an earlier figma, once: a stroke's weight or a corner radius, an opacity beside a bound colour, and some stamps;
-  - every run, planned or reported as drift: a size with more than two decimals, a fixed height on a text that hugs its width, a plain width or height beside `HUG` or `FILL` on that axis. `check` passes them. Change the file.
+  - after an earlier figma, once: a stroke's weight or a corner radius, an opacity beside a bound colour, a computed variable that moves (*breaking*), and some stamps. A slot's limits are written once too, uncounted: the set says `0 steps`;
+  - every run, planned or reported as drift, though `check` passes them. Change the file:
+    - a size with more than two decimals;
+    - a `HUG` frame with a `FILL` child beside another child on that axis;
+    - a text with `textAutoResize=WIDTH_AND_HEIGHT` and `FILL`, or a `minWidth` wider than its words; one with `textAutoResize=NONE` and `HUG`; one with `maxLines` and `maxHeight`; a turned one with a height that fills the width of a `VERTICAL` frame;
+    - a frame whose file drops its `layoutMode` and gives its children `x` and `y`;
+    - an instance that follows an `INSTANCE_SWAP` property, with a `set` text equal to a component's name.
 
   Anything else is a FigCraft change worth reporting.
 
 ## Built and refused
 
 **Built:**
-- **Variables:** collections, modes, the four types, aliases, scopes and Web code syntax.
+- **Variables:** collections, modes, aliases, scopes and Web code syntax. Colours, numbers, strings and booleans; a `duration` as a number of milliseconds, offered to every field unless `figma.scopes` narrows it; a `cubicBezier` as an easing, from 0.21.0. A `transition` is skipped. A token whose `figma.scopes` names `COLOR_OPACITY` is skipped, since FigCraft has no such scope. Live, the run asks the app for its commands to learn whether it takes easings; that was not run.
 - **Styles:**
   - text styles with family, style, size, line height, letter spacing and weight bound, in the family's face at the token's `fontWeight`. A bound weight makes FigCraft name the face itself, `Semi Bold` for every family, so Toghen binds it only where the family lists the face and the token has no `fontStyle`;
   - effect styles of drop and inner shadows;
   - paint styles of gradients.
-- **Component sets:** members, and variant, boolean, text, instance-swap and slot properties; wiring; instances and swaps. A member added to an existing set gets the set's properties and its wiring before it joins.
+- **Component sets:** members, and variant, boolean, text, instance-swap and slot properties, a slot's limits and settings from 0.21.0; wiring; instances and swaps. A property's new default reaches the instances Toghen made in the file. A member added to an existing set gets the set's properties and its wiring before it joins.
 - **Libraries:** a library built, published and saved; enabled and its updates accepted in the target; the lock; components, variables and styles taken from a declared library; the relink; a declared library collection's mode pinned on a frame.
 - **Preferred values by name** (`preferred COMPONENT name="…"`, `preferred COMPONENT_SET name="…"`), from the file or a declared library, written as ids.
 - **Artboards,** with what fills their instances' slots, and an instance's size: `width`, `height`, the four limits and both sizings, written after its properties and again after a variant switch. In FigCraft a width written on the instance stays through a switch or a swap; without one, a switch gives the new variant's size. A fill axis keeps filling. Writing `width` on a hugging instance fixes that axis, and a bound width wins over `FILL` until it is unbound.
@@ -190,7 +200,9 @@ FigCraft unhooks a variable when another plain value is written to the bound fie
 - the line cap `TRIANGLE_FILLED`, and the text case `SMALL_CAPS_FORCED`;
 - a text or boolean property whose default is a token.
 
-`--library`, `--use` or `lock` given anything but a `.figcraft` file is an argument error before anything runs. Not written, and not said: a property's description, and a slot's limits and settings.
+`--library`, `--use` or `lock` given anything but a `.figcraft` file is an argument error before anything runs. Not written, and not said: a property's description; and on 0.20.0 a slot's limits and settings.
+
+**A full slot, from 0.21.0.** FigCraft holds an instance's slot to its limits, for a person and for an artboard. An artboard that puts more in than `maxChildren`, moves a layer out of a full slot, or puts a frame round its only layer stops the real run, never the dry run: ``command `instance.create` is not available right now: step 1: the slot "Body" holds at most 1 layer``. 0.20.0 builds it.
 
 [toghen-target.md](toghen-target.md) has every message, the table of what is built, and the reasons.
 
