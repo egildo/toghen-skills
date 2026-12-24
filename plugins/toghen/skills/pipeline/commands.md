@@ -37,7 +37,7 @@ A `<library>` is the library's name as Figma names it, or, with `--figcraft` or 
 | Argument or flag | Commands | Meaning |
 |---|---|---|
 | `*.json` positionals | variables, sync, check, members | The entry: one resolver document, one token file, or several token files merged in order, the last winning. `components` refuses one |
-| `*.kdl` positionals | components, sync, check, members | `*.component.kdl` and `*.artboard.kdl`. Component files run first, in dependency order (each after the files defining the components it names; ties keep the order given; a cycle is refused), then artboards |
+| `*.kdl` positionals | components, sync, check, members | `*.component.kdl` and `*.artboard.kdl`. Component files run first, in dependency order (each after the files defining the components it names; ties keep the order given), then artboards. A run refuses files that name each other in a cycle; `check` and `members` do not |
 | `--resolver <entry.json>` | components | Loads the design system for files that take axes or bindings from the tokens (`tokens=`, `(modifier)`). Syncs nothing |
 | `--name <n>` | all but lock | The collection's name for token files. Default: their common folder. Required when they share none |
 | `--overrides <map.json>` | all but lock | One JSON object: a `$ref` as written → the file to read instead (`lib/reference.md`, *The overrides map*) |
@@ -45,7 +45,7 @@ A `<library>` is the library's name as Figma names it, or, with `--figcraft` or 
 | `--page <n>` | components, sync | The page sets and artboards live on. It must exist. Default: the current page |
 | `--input <doc>` | components, sync, check, members | The data an artboard reads with `(input)`: a resolver-like document. Refused when no artboard file is given. One per run |
 | `--dry-run` | variables, components, sync; lock in FigCraft | Plans everything, writes nothing. Saves nothing headless |
-| `--verbose` | variables, components, sync | Lists every skip of a plan, `unchanged: <path>` included, with no list cut at ten, every style a plan writes as `create <path>`, `update <path>: <fields>` or `restamp <path>`, and every patch of a component set as `patch <member> <address>: <fields>`. Without it, a plan lists the rows of every cause but `unchanged`, ten per cause |
+| `--verbose` | variables, components, sync | Lists every skip of a plan, `unchanged: <path>` included, with no list cut at ten, every style a plan writes as `create <path>`, `update <path>: <fields>` or `restamp <path>`, and every patch of a component set as `patch <member> <address>: <fields>`. Without it, a plan lists the rows of every cause but `unchanged`, ten per cause, and every `drifted` one |
 | `--allow-breaking` | variables, components, sync | Takes the steps that break instances or delete a mode. The person's call |
 | `--overwrite-drift` | variables, components, sync | Writes the source over every hand edit. All or nothing. The person's call |
 | `--skip-unchanged` | components, sync | Leaves unread each set and artboard whose stamp holds the fingerprint of what this run would write for it, and says `unchanged, its fingerprint the same; not read`. Every real run stamps the fingerprint. It trusts it: a hand edit in a skipped set or artboard is not looked for, so keep a run without it for that. A new Toghen version reads everything once: run one real run after upgrading. In FigCraft a dry run with it reads a frame's insides only where it compares it |

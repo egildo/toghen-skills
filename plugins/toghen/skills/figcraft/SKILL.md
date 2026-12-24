@@ -78,7 +78,7 @@ Over the socket it also names the `window`. One batch is one undo step, rolled b
 - It prints `Writing into <path> headless, with figcraft-cli <version>.`
 - It opens the file, or starts a new one when the path has none. The folder must exist: a missing one stops the run before it starts, `--figcraft-file <path>: the folder <folder> does not exist, …`. So does a link that leads to no file: `--figcraft-file <path>: a link to a file that does not exist, …`.
 - **It gives up on a silent session.** `initialize` is waited for 60 s, every later request 10 minutes; then the run stops, exit 1: `<cli> mcp did not answer <command> within <s> s, so the session was stopped`.
-- **It saves whole or not at all.** `Saved <path>.` comes only after every step and the stamps. A run that stops after `Writing into …`, whatever stopped it, says `<path> was not saved: the run did not complete.`, exits 1, and leaves the file on disk as it was. A dry run never saves.
+- **It saves whole or not at all.** `Saved <path>.` comes only after every step and the stamps. A run that stops after `Writing into …` says `<path> was not saved: the run did not complete.`, exits 1, and leaves the file on disk as it was. One stopped by a `--library` file that does not open, or that is the target itself, prints that reason alone. A dry run never saves.
 - An app that has the file open loads the saved one by itself, unless its tab holds unsaved edits (*documented*, 0.21.0). Ask the person to save or drop those first.
 - **Fonts are the machine's.** `FIGCRAFT_NO_SYSTEM_FONTS=1` in the environment narrows them to FigCraft's own on every machine. A text style naming a system family then takes the next family of its list (`"mini.type.label" uses "Inter": "Helvetica Neue" is not available in Figma.`), or is skipped (`"mini.type.body" has no family Figma can load: "Helvetica Neue" is not available.`).
 - This is the CI route: Figma cannot run in CI, but a `.figcraft` file can be synced and committed.
@@ -102,7 +102,7 @@ toghen-figma sync tokens/mini.resolver.json components/*.component.kdl --figcraf
 
 1. **Both files are pinned.** Live, the library is used in its tab if open, else opened in a tab and left open. Headless, both files are open in one `figcraft-cli mcp` session. A library file that does not exist yet is made. A target that is the library itself stops the run.
 2. **The build goes into the library**: variables, styles, component files, as any run.
-3. **The library is published** (`library.publish`, local) **and saved** at its path. With nothing new since its last version it is only saved: `The library <path> is already published as version <n>: nothing to publish.`
+3. **The library is published** (`library.publish`, local) **and saved** at its path. With nothing new since its last version it is only saved: `The library <path> is already published as version <n>: nothing to publish.` A hand edit in the library that the run keeps, as drift, is published with the rest.
 4. **In the target:** the library is enabled (`library.add`, which also re-points a moved file: the library's id lives in its file), that library's updates are accepted and no other's, and the target's lock is written from the target's own listing of it (`library.list {assets}`).
 5. **The target is saved last**, headless, only when everything before completed. Live, the person saves it.
 
@@ -163,7 +163,7 @@ FigCraft unhooks a variable when another plain value is written to the bound fie
 - **A bound paint's opacity is compared too:** one set by hand is drift on `"fills"`. One equal to the colour's own alpha is taken away with no word, as an old run's.
 - **Drift.** A value changed by hand is drift: kept, and reported on every run as `"<field>" was changed in Figma since Toghen wrote it, and was left as it is`. The wording names Figma in both targets. It covers a layer's wiring to a property, its pinned modes, a line's cap and an exposed instance too. `--overwrite-drift` writes over it.
 - **A lost record** (the divider deleted, the *Toghen stamps* step undone, a killed run) makes the next run a first run, which adopts existing objects by name.
-- **An unchanged source plans nothing and writes nothing:** `0 steps · 0 created · 0 updated · 0 deleted`, `Variable plan: 0 creates · 0 updates · <n> skips (<n> unchanged)`. Headless, the file stays byte for byte the same. What is planned again all the same:
+- **An unchanged source plans nothing and writes nothing:** `0 steps · 0 created · 0 updated · 0 deleted`, `Variable plan: 0 creates · 0 updates · <n> skips (<n> unchanged)`. Headless, the file stays byte for byte the same. A target's bytes change where a `--library` run follows a `--use` or `lock` run, or the other way: its lock says which of the two wrote it. What is planned again all the same:
   - after an earlier figma, once: a stroke's weight or a corner radius, an opacity beside a bound colour, and some stamps;
   - every run, planned or reported as drift: a size with more than two decimals, a fixed height on a text that hugs its width, a plain width or height beside `HUG` or `FILL` on that axis. `check` passes them. Change the file.
 

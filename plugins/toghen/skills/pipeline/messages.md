@@ -27,10 +27,10 @@ A wrong argument prints its line first, then the whole usage: read the first lin
 | `unknown option <flag> for <command>` / `<flag> needs a value` / `unknown command <x>` / `no command given` **stops** | | Fix the arguments |
 | `--figcraft takes the port FigCraft's control socket listens on, a number; got <x>` **stops** | | Give the port |
 | `no component file given` **stops** | `check`, `members` or `components` with no `.kdl` | Add the files |
-| `--overrides <file> cannot be read as JSON: …` / `… must hold one JSON object: …` **stops** | | Fix the map |
+| `<entry>: --overrides <file> cannot be read as JSON: …` / `… must hold one JSON object: …` **stops** | | Fix the map |
 | `<file> cannot be read: <reason>` **stops** | Node's reason, such as `ENOENT: no such file or directory`, without Node's copy of the path | Fix the path; paths are relative to the directory the command runs in (`commands.md`, *How to call it*) |
-| `the component files name each other in a cycle, so none of them can be built first: a.component.kdl → b.component.kdl → a.component.kdl; nothing was written` **stops** | Files run in dependency order, and these cannot | Take one of the instances out |
-| `the entry document "<location>" could not be read. <reason>` / `… is not JSON. <reason>`, and `the entry's token file "<location>" …` for one of a list of token files **stops** | lib's line alone, which names the file once: `<location>` is the absolute path lib read. Any other load error starts with the entry as typed, `<entry>: <message>` | Fix the path, or the JSON |
+| `the component files name each other in a cycle, so none of them can be built first: a.component.kdl → b.component.kdl → a.component.kdl; nothing was written` **stops** | Files run in dependency order, and these cannot. Only a run says so: `check` passes them | Take one of the instances out |
+| `the entry document "<location>" could not be read. <reason>` / `… is not JSON. <reason>`, and `the entry's token file "<location>" …` for one of a list of token files **stops** | lib's line alone, which names the file once: `<location>` is the absolute path lib read. Any other load error starts with the entry as typed, `<entry>: <message>`, and so does each of an `--input` document | Fix the path, or the JSON |
 | `<entry>: The "sources" of set "<s>" in "<file>" must be an array.` / `… The "contexts" of modifier "<m>" in "<file>" must be an object.` **stops** | A set with no `sources`, or a modifier with no `contexts`: often a misspelt key. Asked also of a set nothing names | Fix the key; a set meant to be empty is `"sources": []` |
 | `<entry>: The "sources" of set "<s>" in "<file>" must hold objects only, got "a.tokens.json".` **stops** | A path where a reference was meant | `{ "$ref": "a.tokens.json" }` |
 | `Modifier "<m>" declares no default context. …` **stops** | | Give the modifier a `default` |
@@ -78,8 +78,8 @@ Each problem is `<file>:<line>:<column> <message>`; a warning is `<file>:<line>:
 | `FRAME "Face" fills the width of FRAME "Chip", which hugs it: a frame cannot hug children that only fill it; give "Chip" a fixed width, or a child a width of its own` (or `height`; several children: `FRAME "A", FRAME "B" fill …`) | A hugging frame whose every child in its flow fills it has nothing to size it by, and never settles in FigCraft. Do as it says |
 | `VARIANT "State" takes its values from the modifier "state", which the design system does not have` | Remove the `(modifier)` axis; states are parts (`figma/guide.md`, *Move a component file off state modifiers*) |
 | `… "dark" is a context of the modifier "theme" that Figma does not get, since its figma.include leaves it out` | A context left out of `figma.include` is named in an axis, a guard, `exclude` or `modes` |
-| `breaking: "<name>" (<id>) is a member outside any set, left by an earlier run; it is removed with --allow-breaking.` | A stray. Stops a real run without `--allow-breaking`; the person decides |
-| `breaking: the set "<n>" (<id>) on page "<p>" has no source: no file in the run declares component "<n>"; it is removed with --allow-breaking.` (or `the artboard …`, `declares artboard …`) | `--prune` only: its file is gone. Stops a real run without `--allow-breaking`; a dry run lists it and exits 1. If the file was only left out of this run, add it back |
+| `breaking: "<name>" (<id>) is a member outside any set, left by an earlier run; it is removed with --allow-breaking.` | A stray. Stops a real run without `--allow-breaking`, whose line has no `breaking: `; the person decides |
+| `breaking: the set "<n>" (<id>) on page "<p>" has no source: no file in the run declares component "<n>"; it is removed with --allow-breaking.` (or `the artboard …`, `declares artboard …`) | `--prune` only: its file is gone. Stops a real run without `--allow-breaking`, whose line has no `breaking: `; a dry run lists it and exits 1. If the file was only left out of this run, add it back |
 | `one set or artboard has no source; a run with --prune and --allow-breaking removes it.` / `N sets and artboards have no source; …` (exit 1) | The end of a `--prune` dry run that listed any. The person decides |
 | A broken set: its members at fault, with ids, `ours` or `made by hand`, ending `delete or rename the members named, then run again` | A person fixes the set in Figma |
 | `warning: [Tone=loud] TEXT property "Word" is wired to nothing in this member` | A property that does nothing in some member. Never stops anything; read it |
@@ -90,7 +90,7 @@ The whole list of checks: `figma/component-files.md` (*What is checked*).
 
 ## Variables and styles
 
-The plan prints `Variable plan: <c> creates · <u> updates · <s> skips (<n> <cause> · …)[ · modes · renames · scopes · warnings · breaking]`, the causes most frequent first, then one line per row worth reading; `Style plan:` the same. The causes, in the line's words: `unchanged`, `drifted`, `copies`, `unsupported type`, `refused`, `in a closed collection`, `type conflict`, `cannot be written`, `cannot be built`, `no font`, `font not loaded`. Every cause but `unchanged` lists its rows as `skipped: <reason>`, ten per cause, then `…and <n> more; --verbose lists them`. With `--verbose` every row is listed, `unchanged: <path>` included, and every style the plan writes: `create <path>`, `update <path>: <fields>`, `restamp <path>`.
+The plan prints `Variable plan: <c> creates · <u> updates · <s> skips (<n> <cause> · …)[ · modes · renames · scopes · warnings · breaking]`, the causes most frequent first, then one line per row worth reading; `Style plan:` the same. The causes, in the line's words: `unchanged`, `drifted`, `copies`, `unsupported type`, `refused`, `in a closed collection`, `type conflict`, `cannot be written`, `cannot be built`, `no font`, `font not loaded`. Every drifted row is listed, as `drifted: <path> — …`. Every other cause but `unchanged` lists its rows as `skipped: <reason>`, ten per cause, then `…and <n> more; --verbose lists them`. With `--verbose` every row is listed, `unchanged: <path>` included, and every style the plan writes: `create <path>`, `update <path>: <fields>`, `restamp <path>`.
 
 | Message | Meaning | Do |
 |---|---|---|
@@ -129,10 +129,11 @@ A component that cannot run prints `<file>: was not planned: <headline>` or `<fi
 | `component "Chip" (line N) is ambiguous, this file has 2 of that name (<id>, <id>)` | Often a person's copy of Toghen's set. A person renames or removes the copy |
 | `component "Icon" (line N) is not in this file` | No file of the run defines it, and the file does not hold it: create or import it first, or add its component file to the run |
 | `modes <collection>=<mode> (line N): a library collection's mode ("<collection>" in library "<library>") is not measured in Figma yet; pin it on FigCraft, or use a local collection` | Figma does not pin a `--use` library's collection yet. Pin it in FigCraft, or use a local collection |
-| `modes <collection>=<mode> (line N): no local variable collection named "<collection>" (this file has …), and no library is declared` | Fix the name, or `--use` the library that holds it |
+| `modes <collection>=<mode> (line N): no local variable collection named "<collection>" (this file has …), and no library is declared` (with a `--use`, `and library "<library>" holds none`) | Fix the name, or `--use` the library that holds it |
 | `modes …: the collection "<collection>" is in this file and in library "<library>": a name found in both stops the build; rename one` | A person renames one |
 | `a component set named "Chip" already exists (<ids>) and Toghen did not make it; rename or delete it, or build on a page where it is not. Toghen never adopts a set by name` | A person renames or deletes it |
 | `no page named "Docs" in this file` | Create the page first |
+| `INSTANCE "One" (line N): "calm" is not a value of component "Chip" property "state" ("rest", "hover", "pressed")` / `INSTANCE "One" (line N): component "Chip" has no property "Dot" (it has "Label", "state")` | Fix the `set` line, or the data it reads. An axis that comes from the parts names the state without a part `rest` |
 | `was not built: will not change "Chip": 1 step would break instances, and nothing was written; pass --allow-breaking to take it`, then `the member "state=pressed" is gone: instances of it lose their variant` | The person decides on `--allow-breaking`, then swaps the instances no artboard file of the run places |
 | `token <path> in member "…" is bound to opacity but is not an opacity; declare figma.scopes ["OPACITY"] on it` | Fix the token or the field |
 | `<what>: <from> did not import: not published, or not this key: publish the library, then accept its update in this file` | A person publishes and accepts |
@@ -166,10 +167,10 @@ A component that cannot run prints `<file>: was not planned: <headline>` or `<fi
 | `<cli> is <version>: a headless run needs figcraft-cli 0.19.0 or later.`, or `<cli> takes no --headless: …` **stops** | | Upgrade to the app's version |
 | `<cli> mcp ended (exit <n>): <its whole error>` **stops** | Headless: the CLI refused to start, or a signal ended it, `mcp ended (SIGKILL)`. `the argument '--headless' cannot be used multiple times` is a wrapper in `FIGCRAFT_CLI` that adds flags the run now passes itself | Read the error; remove the wrapper |
 | `Saved <path>.` | Headless, completed | Commit the file, or keep it as an artifact |
-| `<path> was not saved: the run did not complete.` (exit 1) | A headless run that stopped after `Writing into …`: what stopped it is in the lines above | The file is as it was; fix and rerun |
+| `<path> was not saved: the run did not complete.` (exit 1) | A headless run that stopped after `Writing into …`: what stopped it is in the lines above. A run whose `--library` did not open, or is the target, ends without this line, and saved nothing either | The file is as it was; fix and rerun |
 | `--figcraft-file <path>: the folder <folder> does not exist, so the run could not save the file there; nothing was written` (or `--library <path>: …` for a library the run builds) **stops** | Checked before the run reaches FigCraft. The same for `a link to a file that does not exist, and FigCraft saves nothing through one` | Create the folder; name the file the link is for |
 | `--use <path>: there is no file <absolute path>; nothing was written` **stops** | Checked before the run reaches FigCraft, in a dry run too | Fix the path, or build the library with `--library` first |
-| `step 0: <absolute path>: <reason>` **stops** | FigCraft could not open a library: `not a valid FigCraft file: …`, or, from `lock`, `No such file or directory (os error 2)` | Name the right file |
+| `step 0: <absolute path>: <reason>` **stops** | FigCraft could not open a library: `not a valid FigCraft file: …`, or, from `lock`, `No such file or directory (os error 2)`. For `--library` the reason stands alone | Name the right file |
 | `<cli> mcp did not answer <command> within <s> s, so the session was stopped` (exit 1) | Headless: `initialize` waits 60 s, every later request 10 minutes | Check that the binary runs; run again |
 | `<cli> mcp wrote what is not MCP on its standard output: "<line>"` (exit 1) | Headless: something printed to standard output beside MCP | Check what `FIGCRAFT_CLI` or the PATH names |
 | `FigCraft did not open <path>.` **stops** | With `--library`: FigCraft answered a tab's index for the library, and `doc.list` lists no tab there | Run again; report it if it repeats |
@@ -181,7 +182,6 @@ A component that cannot run prints `<file>: was not planned: <headline>` or `<fi
 | ` "<c>" <address>: the line cap TRIANGLE_FILLED has no match in FigCraft, whose one triangle is ARROW_EQUILATERAL` | | |
 | ` "<c>" <address>: the text case SMALL_CAPS_FORCED has no match in FigCraft, whose one small caps is SMALL_CAPS` | | |
 | ` "<c>": the default of "<p>" is a token, which FigCraft does not bind to a property yet` | | |
-| ` "<c>" <address>: the field <name> is not built in FigCraft yet` | | |
 | `FigCraft does not list <family> <style>` | A font FigCraft does not have | Install it, or change the typography |
 | `FigCraft target: an effect of <type> is not translated.` / `FigCraft target: a paint style of <type> is not translated.` | Only shadows and gradients | |
 | `The default mode "<m>" of collection "<c>" is never deleted.` | | |
