@@ -1,6 +1,8 @@
 # A worked example: `mini`
 
-*A synthetic design system. On 24 December 2026 all of it ran on the builds of figma 0.3.0 and lib, postcss and query 0.4.0, before their release: the checks, the CSS build, and the FigCraft runs headless with `FIGCRAFT_NO_SYSTEM_FONTS=1`, against `figcraft-cli` 0.21.0 and 0.20.0, each twice, with one output for both. It ended as below. The Figma runs were not made; what they should end with is read from the code.*
+*A synthetic design system. On 25 December 2026 it was written out from this file and [commands.md](commands.md) and run, on the builds of figma 0.3.1 and lib, postcss and query 0.4.1 before their release: the checks, the CSS build, and the headless FigCraft runs, each twice, with `FIGCRAFT_NO_SYSTEM_FONTS=1`, one output on `figcraft-cli` 0.21.0 and 0.20.0. The runs into Figma and into a live FigCraft were not made; what a Figma run should end with is read from the code.*
+
+In this file: [The files](#the-files) · [Checks](#a-checks-no-target) · [Figma, first build](#b-figma-first-build) · [FigCraft, live](#c-figcraft-live) · [FigCraft, headless](#d-figcraft-headless-ci) · [The CSS it makes](#the-css-it-makes-excerpt-verified)
 
 ## The files
 
@@ -201,10 +203,12 @@ FRAME Page layoutMode=VERTICAL layoutSizingHorizontal=HUG layoutSizingVertical=H
 
 ```sh
 pnpm tokens:check     # incomplete: (none), holes: (none), non-factorable: (none), same-css-name: (none),
-                      # unresolvable: (none), uncomputable: (none), collisions: (none)
+                      # unresolvable: (none), uncomputable: (none), mismatched-types: (none), changing-types: (none),
+                      # collisions: (none)
 pnpm figma:lint       # 2 files read: no errors
 pnpm css              # dist/mini.css; no [object Object], no t( or toghen( left
-pnpm exec toghen-figma members tokens/mini.resolver.json components/chip.component.kdl
+pnpm toghen-figma members tokens/mini.resolver.json components/chip.component.kdl > members.json
+                      # hundreds of lines of JSON: read it with a script. It holds
                       # Label TEXT; state VARIANT [rest, hover, pressed]; members state=rest, state=hover, state=pressed
 ```
 
@@ -239,16 +243,19 @@ What the file should hold afterwards:
   - `density`: `regular` and `compact`.
   - `state`: `rest`, `hover` and `pressed`. It holds `chip/backgroundColor`, folded from the parts.
 - **Variables.** Each has its CSS name as web code syntax, such as `var(--chip-background-color)`. `palette/*` is in no picker.
-- **Text styles.** `type/label` and `chip/font`, from the default mode. The plan warns that styles have no modes. Each style takes the face Inter lists at `fontWeight` 500, `Medium`. Where Inter lists none, each is `Regular` and the plan says so: FigCraft's own Inter, all there is with `FIGCRAFT_NO_SYSTEM_FONTS=1`, has Regular, Italic, SemiBold and Bold. The Caption binds `type/label`, since a text style named through a typography reference binds its target's style; `chip/font` is built and bound by nothing.
+- **Text styles.** `type/label` and `chip/font`, from the default mode. The plan warns that styles have no modes.
+  - Each takes the face Inter lists at `fontWeight` 500, `Medium`. Where Inter lists none, each is `Regular` and the plan says so: FigCraft's own Inter, all there is with `FIGCRAFT_NO_SYSTEM_FONTS=1`, has Regular, Italic, SemiBold and Bold.
+  - The Caption binds `type/label`, since a text style named through a typography reference binds its target's style; `chip/font` is built and bound by nothing.
 - **The set `Chip`.** Properties `Label` and `state`; three members, each pinning its `state` mode. Fills, paddings, radius, caption fill and text style are bound to the variables and the style.
 - **The artboard `Chip reference`.** Its frame, `Page`, holds a title and two `Chip` instances, labelled `Default` and `Selected`.
 
 ### C. FigCraft, live
 
 ```sh
-open -n -a FigCraft --args --control 7979
+open -n -a FigCraft --args --control 7979 --fresh
 for i in $(seq 60); do nc -z 127.0.0.1 7979 && break; sleep 1; done   # a minute at most
-# show the target file in FigCraft's front window, with a page "Components" if --page names one
+# open or create the target file in that window, with a page "Components" if --page names one;
+# the run's first line names the file it writes into: check it
 pnpm figcraft:check
 pnpm figcraft:sync           # finds the control token by itself
 # the artboard with them: the same commands with docs/chip.artboard.kdl --input docs/chip.data.json added
@@ -262,6 +269,29 @@ pnpm figcraft:file:check   # no --page: a new file has only "Page 1"
 pnpm figcraft:file         # ends "Saved design/mini.figcraft."
 git add design/mini.figcraft
 ```
+
+The first real run prints this, with `FIGCRAFT_NO_SYSTEM_FONTS=1`:
+
+```text
+Writing into design/mini.figcraft headless, with figcraft-cli 0.21.0.
+Variable plan: 21 creates · 22 updates · 0 skips
+Variable sync: 60 applied · 0 skipped
+Style plan: 2 creates · 0 updates · 0 skips · 3 warnings
+  warning: Figma styles have no modes, so these are built from the document's default mode "light/regular". Values in dark/regular, light/compact are not represented; …
+  warning: mini.type.label — "mini.type.label.fontWeight" is 500, and "Inter" has no face of that weight listed, so the style is "Regular".
+  warning: mini.chip.font — "mini.chip.font.fontWeight" is 500, and "Inter" has no face of that weight listed, so the style is "Regular".
+Style sync: 2 applied · 0 skipped
+Chip: 1 step · 3 created · 0 updated · 0 deleted
+  left: FRAME "Chip" tokens="{chip}": "color" has no field on this layer in Figma, skipped
+  … five more of the same form
+Chip reference: 1 step · 4 created · 0 updated · 0 deleted
+  create the artboard and every layer in it
+moved "Chip" to 0, 0
+moved "Page" to 0, 126
+Saved design/mini.figcraft.
+```
+
+All of it is a clean run. The `left:` lines here are keys of the `chip` group that a layer has no field for, not hand edits, and come on every run. With the machine's own fonts, where Inter has a Medium, only the first warning comes. `applied` counts every operation, a variable's code syntax included, so it is more than the creates and updates.
 
 A second run with nothing changed plans nothing and writes nothing: `Variable plan: 0 creates · 0 updates · <n> skips (<n> unchanged)`, `Chip (dry run): … 0 would update`. Its dry run says nothing of the restack, and the real run saves the same bytes.
 
