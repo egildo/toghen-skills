@@ -139,7 +139,7 @@ Each list reads `(none)` on its header's line when clean. With entries, the head
 | `unresolvable:` | Tokens and modes where a reference resolves to nothing or goes round. The reason is `not-found`, `group`, `no-value`, `malformed`, `unsupported` or `circular` | `color.broken in default: {nope} (not-found)` | 1 |
 | `uncomputable:` | Tokens and modes whose references resolve to a value the type cannot hold, such as a `dimension` that comes to the text `8px 12px` | `<path> in <mode>: <the core's error>` | 1 |
 | `mismatched-types:` | Groups that state another `$type` than the group they extend | `small (color) extends button (dimension)` | 0 |
-| `changing-types:` | Tokens whose type is not one in every mode. CSS can write one; Figma and FigCraft get no variable for it | `fill: color in day/loose, day/tight; gradient in night/loose` | 0 |
+| `changing-types:` | Tokens whose type is not one in every mode. CSS can write one if it can write each of its types, which a gradient is not; Figma and FigCraft get no variable for it | `fill: color in day/loose, day/tight; gradient in night/loose` | 0 |
 | `collisions:` | Tokens that two sources of one set, or of one context, both give, the last winning; `(redundant)` where the values are equal | `legacy.old in set base: a.tokens.json, b.tokens.json` | 0 |
 
 Only the modes that were built are looked at: `--build product` builds every combination.

@@ -1,6 +1,6 @@
 # A worked example: `mini`
 
-*A synthetic design system. On 25 December 2026 it was written out from this file and [commands.md](commands.md) and run, on the builds of figma 0.3.1 and lib, postcss and query 0.4.1 before their release: the checks, the CSS build, and the headless FigCraft runs, each twice, with `FIGCRAFT_NO_SYSTEM_FONTS=1`, one output on `figcraft-cli` 0.21.0 and 0.20.0. The runs into Figma and into a live FigCraft were not made; what a Figma run should end with is read from the code.*
+*A synthetic design system. On 25 December 2026 it was written out from this file and [commands.md](commands.md) and run, on the builds of figma 0.3.1 and lib, postcss and query 0.4.1 before their release: the checks, the CSS build, and the headless FigCraft runs, each twice, with `FIGCRAFT_NO_SYSTEM_FONTS=1`, and the same output from `figcraft-cli` 0.21.0 and 0.20.0. The runs into Figma and into a live FigCraft were not made; what a Figma run should end with is read from the code.*
 
 In this file: [The files](#the-files) · [Checks](#a-checks-no-target) · [Figma, first build](#b-figma-first-build) · [FigCraft, live](#c-figcraft-live) · [FigCraft, headless](#d-figcraft-headless-ci) · [The CSS it makes](#the-css-it-makes-excerpt-verified)
 

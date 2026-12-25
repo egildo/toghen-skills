@@ -245,12 +245,12 @@ pnpm toghen-figma sync tokens/mini.resolver.json components/*.component.kdl --fi
 
 ## Dry run first
 
-Toghen refuses everything it can foresee before its first write. If Figma refuses a write in the middle, what was written stays, and the next run completes it.
+Every file is checked before the first write, and each component again before it is written. A component refused then is left out, after the variables and styles are in. If Figma refuses a write in the middle, what was written stays, and the next run completes it.
 
 Read the dry run's output in this order:
 
 1. **Problems** (on standard error, `<file>:<line>:<column> …`). Fix them first.
-2. **`breaking:` lines.** Steps that would break instances, delete a mode or remove a variable or a style. They are the person's call (next section).
+2. **`breaking:` lines.** Steps that would break instances, delete a mode or remove a variable or a style. They are the person's call (*Drift*, below).
 3. **`drifted:` lines** for variables and styles, and **`left:` lines** for components (`"<field>" was changed in Figma since Toghen wrote it`). These are hand edits, kept unless the person decides otherwise.
 
    A `left:` line also reports what is no edit, such as a key of a `tokens` group that a layer has no field for (`"color" has no field on this layer in Figma, skipped`).
