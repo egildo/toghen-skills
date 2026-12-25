@@ -63,7 +63,7 @@ Every real run stamps on each set and artboard the fingerprint of what it wrote.
 
 - It trusts the fingerprint: a hand edit in a skipped set or artboard is not looked for, so keep a run without it for that.
 - A new Toghen version reads everything once: run one real run after upgrading.
-- In FigCraft a dry run with it reads a frame's insides only where it compares it.
+- In FigCraft a dry run with it reads an artboard's insides only where it compares it, so it does not see a set a person put in one: the note and `--prune` leave it out.
 
 #### Removing what has no source
 
@@ -74,7 +74,7 @@ Every real run stamps on each set and artboard the fingerprint of what it wrote.
 - An empty page or collection stays.
 - Without `--prune`, `components` and `sync` print one `note:` that counts the sets and artboards no file of the run declares, and names ten at most. It changes no exit code. A run on some of the files names the others' too.
 - A set does not say which token document it was built from. Where two systems are built into one file, a run of either names the other's sets, and `--prune` lists them: do not prune there.
-- With `--library` it cleans the library, whose variables other files may use.
+- With `--library` it cleans the library, whose sets, variables and styles other files may use.
 
 ### Exit codes
 

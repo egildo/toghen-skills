@@ -348,7 +348,7 @@ Never put either in a default npm script.
 
 **Instances of a removed member.** The run swaps the instances of the artboards it is given, once their file names a value that exists (`swap <layer>`). Every other instance keeps pointing at the removed member, in this file and in each that uses the library. Someone must swap them.
 
-**A renamed component is a new set.** Change the name on a file's `component` line and the run builds a new set beside the old one. The run's files swap to it once they name it; every other instance stays on the old one. No `breaking:` line: a `note:` names the old set, a deleted file's, and all a partial run leaves out. Removing it (`--prune`, every file) is the person's call.
+**A renamed component is a new set.** Change the name on a file's `component` line and the run builds a new set beside the old one. The run's files swap to it once they name it; every other instance stays on the old one. No `breaking:` line: a `note:` names the old set, a deleted file's, and what a partial run left out. Removing it (`--prune`, every file) is the person's call.
 
 **A file built by figma 0.2.1 or earlier needs one run with `--allow-breaking`** when a token computed over what one modifier changes moves to that modifier's collection: `breaking: "bg/mixed" moves from "Kit" to "theme"; the old variable is removed.` The same run binds Toghen's component fields to the new variable, and the next plans nothing. A layer a person bound to the old one loses the link.
 

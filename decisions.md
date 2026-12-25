@@ -439,3 +439,5 @@ figma's answer 2a is built, not released, and replaces the last sentence of *The
 Two things were true before and not said: `--prune` in a library removes sets too, and in a file built from two token documents it lists the other's sets, since a set does not say its document.
 
 Run on the branch, headless on `figcraft-cli` 0.20.0, and all but the two documents on 0.21.0. Figma and the running app were not used.
+
+**Found in review.** In FigCraft a dry run with `--skip-unchanged` missed a set a person had put in a frame of their own. figma now reads such a frame; a set put inside an artboard is still missed, and `commands.md` says so. Run headless on 0.20.0 and 0.21.0, the set inside an artboard on 0.21.0 alone.
