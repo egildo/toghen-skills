@@ -2,11 +2,11 @@
 name: pipeline
 description: Use when design tokens (DTCG files, a resolver document) and component or artboard files (.component.kdl, .artboard.kdl) must become CSS, Figma variables, styles and component sets, or a FigCraft file, with toghen-figma, toghen-query or @toghen/postcss; when one of their messages, a failed check, or a drift or breaking line must be understood; or when writing the npm scripts and the CI job for it. Covers the order of a run, dry runs, pairing with the Figma plugin, headless FigCraft runs, libraries, and what only a person may decide. Load this first; then toghen:figcraft for what a run leaves in a FigCraft file, toghen:figma for what Figma allows.
 license: MIT
-compatibility: "Documents Toghen @toghen/figma 0.3.0 (lib, postcss and query 0.4.0) and FigCraft 0.21.0, checked 24 December 2026"
+compatibility: "Documents Toghen @toghen/figma 0.3.1 (lib, postcss and query 0.4.1) and FigCraft 0.21.0, checked 25 December 2026"
 metadata:
   documents: "toghen"
-  version: "0.3.0"
-  checked: "2026-12-24"
+  version: "0.3.1"
+  checked: "2026-12-25"
 allowed-tools: Bash Read Grep Glob
 ---
 

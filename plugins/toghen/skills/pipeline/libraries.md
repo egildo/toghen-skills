@@ -33,7 +33,7 @@ pnpm toghen-figma components docs/chip.artboard.kdl --resolver tokens/mini.resol
 - `pnpm toghen-figma lock design/kit.figcraft --figcraft-file design/app.figcraft` does the target's half alone, after a library published by hand.
 - Keys are `<library id>:<asset id>`. A Figma key in a component file is refused by name. Name components by name and declare the library.
 - `toghen:figcraft` has the details: copies, the relink, what is not built.
-- **Do not sync the library's tokens into the file that uses it.** FigCraft keeps one collection of a name in a file, a library's included, so `variables` or `sync` without `--library` stops there before writing. Name the library with `--library`, or sync under another collection name.
+- **Do not sync the library's tokens into the file that uses it.** FigCraft keeps one collection of a name in a file, a library's included, so `variables` or `sync` without `--library` stops there before writing. Name the library with `--library`, or sync under another collection name. With the library only enabled in the file, and nothing taken from it yet, the sync goes through and makes a second set of variables, styles and components; the next `--use` run then stops at each name, `… is in this file (…) and in library "kit": a name found in both stops the build; …`.
 
 ## `--use`, in both
 

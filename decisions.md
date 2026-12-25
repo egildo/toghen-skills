@@ -369,3 +369,21 @@ FigCraft ran headless, against `figcraft-cli` 0.21.0 and 0.20.0, but for the fre
 - Said nowhere before: in CSS a text style with no letter spacing writes `normal` over the one at rest.
 
 **Added before the release, 24 December 2026.** figma 0.3.0 gained a last fix after the skills were measured: a component that extends another keeps its parts' values in every context, an inherited style is bound to its variables, and a renamed document's message names `--collection`. `messages.md` has the changed line and two new warnings, taken from figma's code and tests; they were not run again through the skills.
+
+## Measured again: figma 0.3.1, lib, postcss and query 0.4.1 (25 December 2026)
+
+On the builds before their release, with synthetic files, headless.
+
+**The pipeline skill.** The worked example was written out from the skill and run: the checks, the CSS build, the FigCraft runs twice each, a library and a file that uses it, on figcraft-cli 0.21.0; the runs into one file on 0.20.0 too, with the same output. The new messages were run, but for the refusal of a field FigCraft does not build and the second wording of the dropped `layoutMode`, which were read.
+
+**The figcraft skill.** Against figcraft-cli 0.21.0 and 0.20.0: the refusals by name, and what is planned again on every run. Against 0.21.0 alone: a slot's two limits, a dropped `layoutMode`, a library and a `--use` run, and files built by the tagged code of figma 0.1.22, 0.2.1 and 0.3.0.
+
+- A refusal leaves out one file and the run goes on, where the skill said that the run stops.
+- A sync of a library's tokens into a file that only has the library enabled goes through and makes a second set; the next `--use` run stops at each name.
+- A literal size outside a limit that is a token is written on every run; a token size outside a literal limit settles.
+
+**What moved.** The rules stand at the top of the pipeline skill, since only the beginning of a skill comes back after a conversation is compacted; `values.md`, `libraries.md` and `assets.md` hold what only some runs need. The table *Since 0.1.0* of `figcraft/toghen-target.md` is cut: its facts are in figma's decisions.md, and what an older file still shows is in *A file an older Toghen built*.
+
+**`--fresh`.** FigCraft's docs at v0.21.0 name it, and the app's usage line does not. The app's code tests for it beside `--control`, seen in the binary; no app was started.
+
+**Not run:** Figma, the FigCraft app, and the packages from npm.

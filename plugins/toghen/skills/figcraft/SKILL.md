@@ -2,11 +2,11 @@
 name: figcraft
 description: Use when Toghen writes into FigCraft, the open-source Rust design app with Figma's model (github storytold/figcraft) — `toghen-figma variables | components | sync | lock` with `--figcraft <port>` or `--figcraft-file <path.figcraft>` — or when reading what such a run left behind: its messages, the `-toghen` divider, `toghen.stamp` layer data, drift, the lock, and what Toghen builds in FigCraft and refuses by name. Covers the pinned file, write-then-bind as Toghen meets it, headless runs in CI, FigCraft libraries (`--library <file.figcraft>`, `lock`, `--use`, keys, preferred values by name, a library collection's mode in `modes`), instance sizes on an artboard, and the few driving essentials a reader needs. For driving FigCraft itself, use `artcraft:figcraft`. Not the Figma plugin of the same name.
 license: MIT
-compatibility: Documents FigCraft 0.21.0 (app and figcraft-cli), docs tag v0.21.0, through Toghen @toghen/figma 0.3.0; checked 24 December 2026 with the build of figma 0.3.0 before its release, headless against figcraft-cli 0.21.0 and 0.20.0; one live run into the 0.21.0 app, on 23 December with the build that became figma 0.2.0
+compatibility: Documents FigCraft 0.21.0 (app and figcraft-cli), docs tag v0.21.0, through Toghen @toghen/figma 0.3.1; checked 25 December 2026 with the build of figma 0.3.1 before its release, headless against figcraft-cli 0.21.0 and 0.20.0; one live run into the 0.21.0 app, on 23 December with the build that became figma 0.2.0
 metadata:
   documents: figcraft
   version: "0.21.0"
-  checked: "2026-12-24"
+  checked: "2026-12-25"
 allowed-tools: Bash Read
 ---
 
