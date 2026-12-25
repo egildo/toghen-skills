@@ -18,6 +18,8 @@ plugins/toghen/
 
 **Why the manifest is at the repository's root.** Claude Code adds a marketplace from a repository, not from a folder inside one, so `claude plugin marketplace add egildo/toghen-skills`, the GitHub mirror of this repository, needs `.claude-plugin/marketplace.json` at the root. Its `source` points into `plugins/`, and the skills stay there. *Not chosen:* the manifest inside `skills/`, which works for a local path but needs a setting (`extraKnownMarketplaces` with a `path`) that the documentation does not confirm for a subfolder.
 
+**Why the rules come first.** After a long conversation is compacted, Claude Code keeps only the first 5,000 tokens of a skill. What protects a person's file stands within them; what only some runs need goes to a linked file.
+
 **One plugin, three skills.** One version number for all three. *Not chosen:* a plugin per skill, three versions to keep in step for skills that are used together.
 
 ## Keeping a skill pinned
@@ -33,6 +35,7 @@ The plugin's own `version` counts changes to the text. A skill is checked again 
 2. Measure what changed against the running software, in files of one's own.
 3. Update the skill, its pins and its date; bump the plugin's version.
 4. Record what changed in [decisions.md](decisions.md).
+5. After a Toghen release, run the pipeline skill's worked example once with npm's packages.
 
 The research a check rests on is kept in `.reference/skills-research/`, dated.
 

@@ -1,6 +1,6 @@
 # toghen-skills
 
-A [Claude Code](https://code.claude.com/docs/en/plugins) plugin marketplace for [Toghen](https://codeberg.org/Toghen), a design-tokens toolkit. It holds one plugin, `toghen`, with three skills: the pipeline from a repository's tokens and component files to CSS, Figma and FigCraft, and what Figma and FigCraft do at the versions pinned. No code.
+A [Claude Code](https://code.claude.com/docs/en/plugins) plugin marketplace for [Toghen](https://codeberg.org/Toghen/house), a design-tokens toolkit. It holds one plugin, `toghen`, with three skills: the pipeline from a repository's tokens and component files to CSS, Figma and FigCraft, and what Figma and FigCraft do at the versions pinned. No code.
 
 ```bash
 claude plugin marketplace add egildo/toghen-skills
