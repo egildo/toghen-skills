@@ -46,7 +46,7 @@ A `<library>` is the library's name as Figma names it, or, with `--figcraft` or 
 | `--collection <n>` | variables, sync | The base collection's name. Default: the document's `name`. Keep it the same on every run |
 | `--page <n>` | components, sync | The page sets and artboards live on. It must exist. Default: the current page |
 | `--input <doc>` | components, sync, check, members | The data an artboard reads with `(input)`: a resolver-like document. Refused when no artboard file is given. One per run |
-| `--dry-run` | variables, components, sync; lock in FigCraft | Plans everything, writes nothing. Saves nothing headless. Exits as the run would, so give it the flags of the run after it |
+| `--dry-run` | variables, components, sync; lock in FigCraft | Plans everything, writes nothing. Saves nothing headless. Exits as the run would, but for what `--prune` lists, so give it the flags of the run after it |
 | `--verbose` | variables, components, sync | Lists every skip of a plan, with no list cut at ten, every style a plan writes, and every patch of a component set with its fields. The line formats: [messages.md](messages.md), *Variables and styles* |
 | `--allow-breaking` | variables, components, sync | Takes the steps that break instances, delete a mode or remove a variable or style. The person's call. A file built by figma 0.2.1 or earlier may need one run with it (`SKILL.md`, *More on breaking steps*) |
 | `--overwrite-drift` | variables, components, sync | Writes the source over every hand edit. All or nothing. The person's call |
@@ -78,7 +78,7 @@ Every real run stamps on each set and artboard the fingerprint of what it wrote.
 
 | Command | 0 | 1 |
 |---|---|---|
-| `variables`, `components`, `sync` | Every step succeeded; in a dry run, would succeed | Anything failed, as listed below |
+| `variables`, `components`, `sync` | Every step succeeded; in a dry run, would succeed, and `--prune` listed nothing | Anything failed, as listed below |
 | `check`, `members` | No file has an error (warnings do not count) | A file has an error or cannot be read |
 | `lock` | Figma: keys copied. FigCraft: enabled, accepted and the lock written, or, in a dry run, what waits said | The library's file does not exist, or the target has it enabled and FigCraft cannot read it (a dry run too, for both), the plugins or FigCraft did not answer, or the lock was not written |
 

@@ -12,7 +12,7 @@ allowed-tools: Read, Grep, Glob, WebFetch
 
 # Figma, for a Toghen pipeline
 
-What an agent must know about Figma itself to run or reason about a pipeline that writes tokens and components into a Figma file. The commands, their order and their flags belong to **toghen:pipeline**; this skill does not restate them. It allows no shell command: each asks the person first, and that is meant.
+What an agent must know about Figma itself to run or reason about a pipeline that writes tokens and components into a Figma file. The commands, their order and their flags belong to **toghen:pipeline**; this skill does not restate them. It allows no shell command: one that can write asks the person first, and that is meant.
 
 ## Pinned
 

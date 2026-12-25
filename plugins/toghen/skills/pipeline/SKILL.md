@@ -7,7 +7,7 @@ metadata:
   documents: "toghen"
   version: "0.3.1"
   checked: "2026-12-25"
-allowed-tools: Bash(pnpm toghen-query *) Bash(pnpm toghen-figma check *) Bash(pnpm toghen-figma members *) Read Grep Glob
+allowed-tools: Bash(pnpm toghen-query *) Bash(pnpm toghen-figma check *) Bash(pnpm toghen-figma members *) Bash(pnpm toghen-figma --help) Read Grep Glob
 ---
 
 # Toghen pipeline: from a repository to CSS, Figma and FigCraft
@@ -22,7 +22,7 @@ allowed-tools: Bash(pnpm toghen-query *) Bash(pnpm toghen-figma check *) Bash(pn
 | Figma | the desktop app only; the browser app is not measured | `figma/decisions.md` (*Open questions › The command line*) |
 | Checked | 25 December 2026, headless, on the builds of these versions before their release; what changed after them on 0.20.0 alone. Figma and the FigCraft app were not run | the skills repository's [decisions.md](https://codeberg.org/Toghen/skills/src/branch/main/decisions.md) |
 
-If the installed Toghen is newer, read `pnpm toghen-figma --help` (the usage text in `figma/cli/main.ts`) and the guide before trusting a flag here.
+If the installed Toghen is newer, read `pnpm toghen-figma --help` and the guide before trusting a flag here.
 
 Detail, read when its case comes up:
 
@@ -43,7 +43,7 @@ In this file: [Rules for every run](#rules-for-every-run) · [What the pipeline 
 
 - **Every write run has a dry run before it,** with the same arguments plus `--dry-run`. There is no rollback.
 - **`--allow-breaking` and `--overwrite-drift` are the person's decision, never the agent's.** The first takes steps that break instances or delete variables, the second throws away hand edits.
-- **Every command that can write asks the person first, and that is meant.** This skill lets only `pnpm toghen-query`, `pnpm toghen-figma check` and `pnpm toghen-figma members` run without asking: a dry run, an `npx` form and a `>` into a file ask too. A CI job or an unattended agent needs a permission of its own ([commands.md](commands.md), *A CI job*).
+- **Every command that can write asks the person first, unless their settings allow it, and that is meant.** Only `pnpm toghen-query` and `pnpm toghen-figma check`, `members` and `--help` run unasked, in the turn that loads this skill: a dry run, an `npx` form and a `>` into a file ask too. A CI job or an unattended agent needs a permission of its own ([commands.md](commands.md), *A CI job*).
 
 The ten mistakes an agent makes most:
 
@@ -171,7 +171,7 @@ Why:
 
 ### Checks, no target
 
-Run these at every step of a change. They need no app.
+Run these at every step of a change.
 
 ```sh
 pnpm toghen-query --doc tokens/mini.resolver.json check
@@ -204,7 +204,7 @@ pnpm toghen-figma sync tokens/mini.resolver.json components/*.component.kdl --pa
 pnpm toghen-figma sync tokens/mini.resolver.json components/*.component.kdl --page Components
 ```
 
-The first run needs a person to pair. See *Pairing without blocking*.
+The first run needs a person: *Pairing without blocking*.
 
 ### FigCraft, live
 
@@ -252,7 +252,7 @@ Every file is checked before the first write, and each component again before it
 
 Read its output in this order:
 
-1. **Problems** (on standard error, `<file>:<line>:<column> …`). Fix them first.
+1. **Problems** (`<file>:<line>:<column> …`). Fix them first.
 2. **`breaking:` lines.** Steps that would break instances, delete a mode or remove a variable or a style. They are the person's call (*Drift*, below). The dry run exits 1 for them, unless it is given `--allow-breaking`.
 3. **`drifted:` lines** for variables and styles, and **`left:` lines** for components (`"<field>" was changed in Figma since Toghen wrote it`). These are hand edits, kept unless the person decides otherwise.
 
@@ -282,7 +282,7 @@ What a dry run proves, and what it does not:
 | The variable and style plans, drift, breaking steps, the mode limit | The properties and slots set on instances of a set the same run would create or change: they are checked on the run that builds it |
 | Which font each text style would take on this machine | That Figma accepts every write |
 | FigCraft's refusals | What a `--use` library the file has not enabled yet would stop |
-| The exit code of the real run, given the same flags, but for this column | The look. Compare by eye |
+| The exit code of the real run with the same flags, but for `--prune` and this column | The look. Compare by eye |
 
 **A first build is one run.** Component files run in dependency order, and a first-ever dry run counts each set a file earlier in the run would create as present. An instance of it, or of a set such a file would change, is checked by name, and the dry run says once per component: `pending: … the properties and slots of instances of "<name>" are checked when it is built`. A name nothing would create still stops the dry run.
 
@@ -364,7 +364,7 @@ Two documents of one name count as one, so `--prune` with either lists the other
 
 ## Exit codes, and how to read them
 
-- **0** when every step succeeded, **1** when anything failed. A dry run exits as the real run would (*Dry run first*). `toghen-query` exits **2** when it was given no document, or one it cannot read. The tables: [commands.md](commands.md), *Exit codes* and *toghen-query*.
+- **0** when every step succeeded, **1** when anything failed. A dry run exits as the real run would, but for what `--prune` lists. `toghen-query` exits **2** when it was given no document, or one it cannot read. The tables: [commands.md](commands.md), *Exit codes* and *toghen-query*.
 - **A failed component does not stop the others.** Look for `<file>: was not built:` or `was not planned:` lines.
 - Read standard error, where problems go, and standard output.
 
@@ -372,7 +372,7 @@ Two documents of one name count as one, so `--prune` with either lists the other
 
 ## What needs a person
 
-Hand each over in one short message: what to do, where, and why the run waits.
+Hand each over in one message: what to do, where, and why the run waits.
 
 - **Figma:** opening the desktop app, the file and the plugin; importing the plugin; typing the pairing code once per plugin session; not touching the plugin during a run.
 - **Pages and files:** `--page` must name a page that exists (`no page named "Docs" in this file`). Toghen creates no page or file in Figma. FigCraft can (`page.add`, `file.new`), outside Toghen.

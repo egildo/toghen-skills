@@ -422,3 +422,12 @@ In a mode that accepts edits, a `>` inside the working folder may pass without a
 ## The skills follow the answers of 25 December 2026 (25 December 2026)
 
 The rest of the answers, as the skills now say them, not released: a dry run that exits as the real run would, `lock --dry-run` too; the stop of a sync beside an enabled library; what `check` refuses more, blueprints and the names of a conventions file; a literal size outside a limit that is a token, refused in FigCraft; two new warnings of postcss and a wider one; query's `not-looked-at` and `read from`; the mode in lib's messages. The worked example and most of the messages were run on the branches, headless on `figcraft-cli` 0.20.0 alone; the warning for a library that cannot be read, the conventions file, `has no value in` and `takes lengths` were read in the code. Answer 2a is not built, so only `--prune` tells of a set left over.
+
+## Reviewed: the permissions and the exit codes (25 December 2026)
+
+By a second reader, on the same branches and Claude Code 2.1.355, not released.
+
+- **No way round the three wildcards was found.** Asked, in Manual mode with fake commands: a second command after `&`, `||`, `;` or a new line, a subshell, backticks, `<(…)` and `>(…)`, `&>`, `>|`, `2> f`, and `| xargs touch`. Ran: a glob of component files, and a query in quotes.
+- **`Bash(pnpm toghen-figma --help)` is allowed too,** whole and with no `*`. The pipeline skill tells the agent to read it, and it would have asked. It prints the usage and nothing else.
+- **A dry run with `--prune` is not the real run's exit code.** With `--allow-breaking` it exits 1 for what it lists, and the real run removes it and exits 0 (run headless on `figcraft-cli` 0.20.0). The pipeline skill said it in some places and not in others; they now agree.
+- **One limit more, read and not run.** A pnpm whose `verifyDepsBeforeRun` is `install`, the default in its current documentation (pnpm.io), runs an install before a command where `node_modules` is out of date. So an allowed command can write there; pnpm 10.17.1 did not in these runs.

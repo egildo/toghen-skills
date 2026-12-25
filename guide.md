@@ -21,7 +21,7 @@ claude plugin install toghen@toghen
 
 The skills load by themselves when a task matches. In the design system's repository ask, for example, "check my component files against the tokens", or "plan a sync into `design/kit.figcraft` and show me what would break". To load one by name, type `/toghen:pipeline`.
 
-The skills let an agent run Toghen's checks and queries without asking. Every other command, a dry run included, asks you first, unless your own settings allow it.
+In the turn that loads them, the skills let an agent run Toghen's checks and queries without asking. Every other command, a dry run included, asks you first, unless your own settings allow it.
 
 The Claude Code plugin brings no code. Toghen itself is installed in the repository from npm, as the pipeline skill's setup says.
 
