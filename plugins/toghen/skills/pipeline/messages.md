@@ -4,7 +4,7 @@ To find a line, search this file for the words between its names, such as `is am
 
 *Pinned to `@toghen/figma` 0.3.1 and `@toghen/lib`, `@toghen/postcss` and `@toghen/query` 0.4.1, checked 25 December 2026. Not run, read in the code: Figma's lines and pairing, a live run's, and in FigCraft the fonts, the effects and paints not translated, the stamps not written and a lost tab. What was run and against which build: the skills repository's [decisions.md](https://codeberg.org/Toghen/skills/src/branch/main/decisions.md). Sources: `figma/cli/*.ts`, `figma/main/components/resolve.ts`, `figma/main/engines/styleSyncEngine.ts`, `figma/reference.md`, `lib/reference.md` (*load*), `query/guide.md`, `postcss/reference.md` (*Messages*).*
 
-In this file: [Arguments and files](#arguments-and-files) · [Pairing](#pairing-figma) · [The check](#the-check-check-and-step-3-of-every-run) · [Variables and styles](#variables-and-styles) · [Components and artboards](#components-and-artboards) · [FigCraft](#figcraft-live-and-headless) · [Libraries](#libraries) · [CSS](#css-toghenpostcss) · [`toghen-query`](#toghen-query)
+In this file: [Arguments and files](#arguments-and-files) · [Pairing](#pairing-figma) · [The check](#the-check-check-and-step-3-of-every-run) · [Variables and styles](#variables-and-styles) · [Components and artboards](#components-and-artboards) · [FigCraft](#figcraft-live-and-headless) · [Libraries](#libraries) · [CSS](#css-toghen-postcss) · [`toghen-query`](#toghen-query)
 
 Problems go to standard error, plans and reports to standard output. A message that ends a run is marked **stops**.
 
@@ -317,7 +317,7 @@ The run publishes, enables and accepts; nothing is a person's step but saving th
 | `Cannot write context '<c>' of modifier '<m>': the resolver document gives it no CSS selector. …` | Add `$extensions["com.toghen"].css` to the modifier |
 | `Cannot write the mixins of "ds" inside a layer: …` | Put `@toghen mixins;` at the top level |
 | `"a.b" and "a-b" are both written as the mixin --a-b. …` | Rename one path |
-| An `@apply` with nothing expanded before it | List Toghen before the mixins polyfill. With `preserve: true` each `@apply` stays beside its expansion either way |
+| An `@apply` with nothing expanded before it | List Toghen before the mixins polyfill. With `preserve: true` each `@apply` stays beside its expansion either way; without it, one left in the output names a mixin that Toghen did not write |
 | `Cannot write token "<path>" (mode: <mode>): No CSS serialisation for a value of shape <keys>. …`, for a token a mixin cannot read, such as a gradient | The rest of the mixin is written, with `/* background-image is left out: "ds.card.backgroundImage" cannot be written in CSS. */` in its place |
 | `Cannot write '<token>' with light-dark() for modifier '<modifier>': it has a value in context '<context>' only, …` | Give it a value in the other context too |
 | `Cannot read "<call>" in "@<name> <params>": t() and toghen() are read in declaration values, not in an at-rule's parameters. …` | Write the value in the at-rule |

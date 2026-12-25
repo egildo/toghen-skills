@@ -2,7 +2,7 @@
 
 SKILL.md says what to do, and what was run to check both files; this file has every message in full, and the reasons. The commands, their order and the CSS and Figma sides are `toghen:pipeline`'s. The authority is Toghen's own `figma/specs.md` (*FigCraft*) and `figma/reference.md` (*Into FigCraft*, *Headless*, *Libraries in FigCraft*, *The lock*).
 
-**In this file:** [Two ways in](#two-ways-in) · [How a run writes](#how-a-run-writes) · [Libraries](#libraries) · [The stamps](#the-stamps) · [What it builds](#what-it-builds) · [What it refuses by name](#what-it-refuses-by-name) · [Reading a run's result](#reading-a-runs-result-in-figcraft) · [A file an older Toghen built](#a-file-an-older-toghen-built)
+**In this file:** [Two ways in](#two-ways-in) · [How a run writes](#how-a-run-writes) · [Libraries](#libraries) · [The stamps](#the-stamps) · [What it builds](#what-it-builds) · [What it refuses by name](#what-it-refuses-by-name) · [Reading a run's result](#reading-a-run-s-result-in-figcraft) · [A file an older Toghen built](#a-file-an-older-toghen-built)
 
 ## Two ways in
 

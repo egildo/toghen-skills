@@ -142,7 +142,7 @@ Each list reads `(none)` on its header's line when clean. With entries, the head
 | `changing-types:` | Tokens whose type is not one in every mode. CSS can write one if it can write each of its types, which a gradient is not; Figma and FigCraft get no variable for it | `fill: color in day/loose, day/tight; gradient in night/loose` | 0 |
 | `collisions:` | Tokens that two sources of one set, or of one context, both give, the last winning; `(redundant)` where the values are equal | `legacy.old in set base: a.tokens.json, b.tokens.json` | 0 |
 
-Only the modes that were built are looked at: `--build product` builds every combination.
+Only the modes that were built are looked at, but for `holes`, which are found over every combination. With the default build a fault that shows only where two contexts meet can pass: `--build product check` reads every combination.
 
 ### Exit codes of `toghen-query`
 
@@ -150,7 +150,7 @@ Only the modes that were built are looked at: `--build product` builds every com
 |---|---|
 | 0 | An answer, `help` included; a `check` with entries only in the last three lists |
 | 1 | An `error: …`; a usage error; an unknown command, or a word the query does not take; a double quote not closed; `--doc` together with `--tokens`; an `across` with a row the core threw for; a `check` with entries in one of the first six lists |
-| 2 | No document was given, or the document, the overrides map or the `--build` cannot be read |
+| 2 | No document was given, or the document, the overrides map or the `--build` cannot be read, or a line of the session file was refused |
 
 A replayed `--session` exits 1 when it differs. The prompt always exits 0.
 
@@ -167,13 +167,13 @@ import toghen from '@toghen/postcss';
 
 const { document } = await load('tokens/mini.resolver.json', { read: (p) => readFile(p, 'utf8') });
 const system = new Resolver(document).resolveContextsToDesignSystem();
-const { css } = await postcss([toghen({ system, onUnresolved: 'throw' }), postcssMixins({ preserve: true })])
+const { css } = await postcss([toghen({ system, onUnresolved: 'throw' }), postcssMixins()])
   .process(await readFile('styles/index.css', 'utf8'), { from: 'styles/index.css' });
 await mkdir('dist', { recursive: true });
 await writeFile('dist/mini.css', css);
 ```
 
-- List Toghen before the mixins polyfill, or no `@apply` is expanded. With `preserve: true` each `@apply` stays in the output beside what it expands to.
+- List Toghen before the mixins polyfill, or no `@apply` is expanded. By default the polyfill removes the mixins and the `@apply` lines; `preserve: true` keeps both beside the expansion.
 - List an import plugin before Toghen: a `@toghen mixins` or `@toghen spellings` that arrives after Toghen has written them is reported, and stays as text.
 - List Toghen before anything that runs Lightning CSS, a PostCSS plugin such as Tailwind's included. Run first, Lightning CSS reads a number after a dot as a number, so it prints `t(palette.orange.100)` as `t(palette.orange.1)`; Toghen then reports a token that is not found, or reads another token that has the new path. Keep Vite's `css.transformer` at its default, `'postcss'`.
 - A Vite 8 production build minifies its CSS with Lightning CSS by default, and at Vite's default targets Lightning CSS lowers each `light-dark()` pair. Lowered, a pair is decided at the root, so a subtree's own `color-scheme` is ignored; with no `color-scheme` in the stylesheet, the colour is lost.

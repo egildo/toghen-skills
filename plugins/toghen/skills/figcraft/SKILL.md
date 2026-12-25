@@ -34,7 +34,7 @@ FigCraft runs no Figma plugin, so Toghen reaches it from its command line. It us
 - The app itself belongs to `artcraft:figcraft` (marketplace `egildo/skills`): driving FigCraft, its commands and fields, and its traps. That skill is pinned on its own and may describe another version: where the two differ, go by the pin that matches `figcraft-cli --version`.
 - The commands of a whole pipeline and their order belong to `toghen:pipeline`.
 
-**In this file:** [Safety](#safety) · [Driving essentials](#driving-essentials) · [What a run does](#what-a-run-does) · [Libraries](#libraries) · [Write, then bind](#write-then-bind) · [Stamps and drift](#stamps-drift-and-the--toghen-divider) · [Built and refused](#built-and-refused) · [When FigCraft or Toghen moves](#when-figcraft-or-toghen-moves)
+**In this file:** [Safety](#safety) · [Driving essentials](#driving-essentials) · [What a run does](#what-a-run-does) · [Libraries](#libraries) · [Write, then bind](#write-then-bind) · [Stamps and drift](#stamps-drift-and-the-toghen-divider) · [Built and refused](#built-and-refused) · [When FigCraft or Toghen moves](#when-figcraft-or-toghen-moves)
 
 ## Safety
 

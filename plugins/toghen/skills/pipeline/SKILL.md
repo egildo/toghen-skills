@@ -35,7 +35,7 @@ Detail, read when its case comes up:
 
 The other skills of this Claude Code plugin: `toghen:figma` for Figma itself, `toghen:figcraft` for what a run does in FigCraft. FigCraft itself, the app, is `artcraft:figcraft`'s, in another marketplace (`egildo/skills`).
 
-In this file: [Rules for every run](#rules-for-every-run) · [What the pipeline is](#what-the-pipeline-is) · [Set up once](#set-up-once) · [The order, and why](#the-order-and-why) · [The ways in](#the-ways-in) · [Dry run first](#dry-run-first) · [Pairing without blocking](#pairing-without-blocking) · [Drift](#drift---overwrite-drift---allow-breaking) · [Exit codes](#exit-codes-and-how-to-read-them) · [What needs a person](#what-needs-a-person) · [Known limits](#known-limits-and-what-to-do-today)
+In this file: [Rules for every run](#rules-for-every-run) · [What the pipeline is](#what-the-pipeline-is) · [Set up once](#set-up-once) · [The order, and why](#the-order-and-why) · [The ways in](#the-ways-in) · [Dry run first](#dry-run-first) · [Pairing without blocking](#pairing-without-blocking) · [Drift](#drift-overwrite-drift-allow-breaking) · [Exit codes](#exit-codes-and-how-to-read-them) · [What needs a person](#what-needs-a-person) · [Known limits](#known-limits-and-what-to-do-today)
 
 ---
 
