@@ -134,7 +134,7 @@ pnpm toghen-figma sync tokens/mini.resolver.json components/*.component.kdl --fi
 - **A dry run** builds, publishes, enables and accepts nothing. It says whether the target has the library enabled and what updates wait. It finds the library by the id the target's lock holds, so one that moved reads `Dry run: "<target>" has the library at <old path>; a run would point it at <path>.`
 - **A failed build publishes nothing** and leaves the target untouched.
 - **`lock`** does step 4 alone: `pnpm toghen-figma lock design/kit.figcraft --figcraft-file design/app.figcraft`. Use it after publishing by hand. It takes `--dry-run`, which exits 1 where the target has the library enabled and FigCraft cannot read its file. A file that does not exist stops both: `lock <path>: there is no file <absolute path>; nothing was written`.
-- **`--prune` with `--library`** removes from the library the variables and styles no token has any more, which other files may use: their locks keep the keys until their next `lock` or `--use` run.
+- **`--prune` with `--library`** removes from the library the sets no file declares and the variables and styles no token has any more, which other files may use: their locks keep the keys until their next `lock` or `--use` run.
 
 **The lock in FigCraft** has the shape of Figma's (`reference.md`, *The lock*), kept in the record on the `-toghen` divider. Its entry is keyed by the library file's name without `.figcraft` (`kit`), and holds the library's `id`, and no path, beside the components, styles and variables. Every run is given the path again. FigCraft's own link to the library, in the same file, stays absolute.
 

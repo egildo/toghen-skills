@@ -72,6 +72,8 @@ Every real run stamps on each set and artboard the fingerprint of what it wrote.
 - `components` and `sync` list each set and artboard Toghen made there that no file declares; `variables` and `sync` each variable and style whose token is gone. Each is a `breaking:` line.
 - A dry run that lists any exits 1, with `--allow-breaking` too. A real run stops unless `--allow-breaking` is given too, and with it removes them at its end, the variables and styles only when no step failed.
 - An empty page or collection stays.
+- Without `--prune`, `components` and `sync` print one `note:` that counts the sets and artboards no file of the run declares, and names ten at most. It changes no exit code. A run on some of the files names the others' too.
+- A set does not say which token document it was built from. Where two systems are built into one file, a run of either names the other's sets, and `--prune` lists them: do not prune there.
 - With `--library` it cleans the library, whose variables other files may use.
 
 ### Exit codes

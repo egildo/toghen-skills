@@ -270,7 +270,7 @@ Read its output in this order:
    - `breaking: the set … has no source`: a set or artboard no file of the run declares.
    - `breaking: "space/gone" in "Kit" has no token any more; …`: a variable, or a style, whose token is gone (`sync` and `variables` only).
 
-   If a file was only left out of this run, add it back; if it was deleted, removing it is the person's call (`--allow-breaking`). Without `--prune` a `note: N variables are left over: …` says that there are some.
+   If a file was only left out of this run, add it back; if it was deleted, removing it is the person's call (`--allow-breaking`). Without `--prune` a `note:` counts them: `N variables are left over: …`, `N sets are declared by no file of this run: …`.
 
 With `--skip-unchanged`, after one real run, a dry run leaves alone each set and artboard whose inputs have not changed: it answers in seconds on a large file, and does not look for hand edits there.
 
@@ -348,7 +348,7 @@ Never put either in a default npm script.
 
 **Instances of a removed member.** The run swaps the instances of the artboards it is given, once their file names a value that exists (`swap <layer>`). Every other instance keeps pointing at the removed member, in this file and in each that uses the library. Someone must swap them.
 
-**A renamed component is a new set.** Change the name on a file's `component` line and the run builds a new set beside the old one, with no `breaking:` line and no word about the old one. The component files and artboards of the run swap to the new set once they name it; every other instance stays on the old one. A dry run with `--prune`, given every file of the system, lists the old set; removing it is the person's call.
+**A renamed component is a new set.** Change the name on a file's `component` line and the run builds a new set beside the old one. The run's files swap to it once they name it; every other instance stays on the old one. No `breaking:` line: a `note:` names the old set, a deleted file's, and all a partial run leaves out. Removing it (`--prune`, every file) is the person's call.
 
 **A file built by figma 0.2.1 or earlier needs one run with `--allow-breaking`** when a token computed over what one modifier changes moves to that modifier's collection: `breaking: "bg/mixed" moves from "Kit" to "theme"; the old variable is removed.` The same run binds Toghen's component fields to the new variable, and the next plans nothing. A layer a person bound to the old one loses the link.
 

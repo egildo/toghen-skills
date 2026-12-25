@@ -431,3 +431,11 @@ By a second reader, on the same branches and Claude Code 2.1.355, not released.
 - **`Bash(pnpm toghen-figma --help)` is allowed too,** whole and with no `*`. The pipeline skill tells the agent to read it, and it would have asked. It prints the usage and nothing else.
 - **A dry run with `--prune` is not the real run's exit code.** With `--allow-breaking` it exits 1 for what it lists, and the real run removes it and exits 0 (run headless on `figcraft-cli` 0.20.0). The pipeline skill said it in some places and not in others; they now agree.
 - **One limit more, read and not run.** A pnpm whose `verifyDepsBeforeRun` is `install`, the default in its current documentation (pnpm.io), runs an install before a command where `node_modules` is out of date. So an allowed command can write there; pnpm 10.17.1 did not in these runs.
+
+## Every run says what no file of it declares (25 December 2026)
+
+figma's answer 2a is built, not released, and replaces the last sentence of *The skills follow the answers of 25 December 2026*. A `components` or `sync` run without `--prune` prints one note for the sets and artboards no file of it declares. The pipeline skill, `commands.md` and `messages.md` say so, with the message as the command prints it, and that a run on some of the files names the others' too. The words *no word about the old one*, of a renamed component, are gone.
+
+Two things were true before and not said: `--prune` in a library removes sets too, and in a file built from two token documents it lists the other's sets, since a set does not say its document.
+
+Run on the branch, headless on `figcraft-cli` 0.20.0, and all but the two documents on 0.21.0. Figma and the running app were not used.
