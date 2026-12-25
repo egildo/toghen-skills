@@ -19,13 +19,13 @@ What an agent must know about Figma itself to run or reason about a pipeline tha
 | Thing | Version | Date | Source |
 |---|---|---|---|
 | Plugin API (manifest `api`) | `1.0.0`, latest entry Update 143 | 2026-11-18 | [plugin updates](https://developers.figma.com/docs/plugins/updates/) |
-| `@figma/plugin-typings` | 1.143.0 (figma 0.3.0 builds against ^1.143.0) | 2026-11-19 | npm `@figma/plugin-typings` |
+| `@figma/plugin-typings` | 1.143.0 (figma 0.3.1 builds against ^1.143.0) | 2026-11-19 | npm `@figma/plugin-typings` |
 | REST API | `/v1` and `/v2` endpoints, changelog to 2026-10-22 | 2026-10-22 | [REST changelog](https://developers.figma.com/docs/rest-api/changelog/) |
 | REST OpenAPI spec | `@figma/rest-api-spec` 0.47.0 | 2026-10-30 | npm `@figma/rest-api-spec` |
 | Figma MCP server | unversioned; `use_figma` beta since 2026-03-24 | read 2026-12-23 | [tools and prompts](https://developers.figma.com/docs/figma-mcp-server/tools-and-prompts/) |
 | Toghen's measurements | `measured_behaviour.md`, sections 1 to 15 | 2026-08-03 to 2026-10-22 | [measured behaviour](https://codeberg.org/Toghen/figma/src/branch/main/.reference/figma/measured_behaviour.md) |
 
-Checked on 23 December 2026; what is said of Toghen on 24 December, against figma 0.3.0, in its documents and its code, not in Figma. If Figma has published an update since, check its entry in the plugin updates list before trusting a detail below. Update 142 brings 3D transforms, in beta (`transform3d`, `transformOrigin`, `scene3d`); Toghen writes none ([update 142](https://developers.figma.com/docs/plugins/updates/2026/11/12/version-1-update-142/)).
+Checked on 23 December 2026; what is said of Toghen on 25 December, against figma 0.3.1 before its release, in its documents and its code, not in Figma. If Figma has published an update since, check its entry in the plugin updates list before trusting a detail below. Update 142 brings 3D transforms, in beta (`transform3d`, `transformOrigin`, `scene3d`); Toghen writes none ([update 142](https://developers.figma.com/docs/plugins/updates/2026/11/12/version-1-update-142/)).
 
 **Which source wins.** Where Toghen measured something in a real file, the measurement holds over the docs, and this skill says so. Where Figma documented something Toghen has not measured, the docs hold, marked *documented*.
 
@@ -93,10 +93,10 @@ Under `dynamic-page`, only the current page is loaded ([accessing the document](
 - **Shared plugin data** (`setSharedPluginData(namespace, key, value)`) is readable by every plugin. Namespace of at least 3 alphanumeric characters. ([setSharedPluginData](https://developers.figma.com/docs/plugins/api/properties/nodes-setsharedplugindata/))
 - **Private plugin data** (`setPluginData`) is readable only by the plugin with the same id, and lost if the id changes ([setPluginData](https://developers.figma.com/docs/plugins/api/properties/nodes-setplugindata/)).
 - Both: **100 kB per entry**, no stated total. Both work on nodes, pages, the document, styles, variables and variable collections.
-- Toghen writes **shared** data, namespace `toghen`: key `stamp` on each variable, style and node it wrote, key `lock` (sharded) on the document root. Shared, because `use_figma` and Toghen's plugin are different plugins and both must read it.
+- Toghen writes **shared** data, namespace `toghen`: key `stamp` on each variable, style and node it wrote, and on the document root key `lock` and, for the component files kept in the plugin's Build pane, key `templates` (both sharded: split over several entries). Shared, because `use_figma` and Toghen's plugin are different plugins and both must read it.
 - **REST reads it without Figma open:** `GET /v1/files/:key?plugin_data=shared` (or `/nodes?ids=…&plugin_data=shared`) returns `sharedPluginData` ([file endpoints](https://developers.figma.com/docs/rest-api/file-endpoints/)). This needs only `file_content:read`, on any plan. It is a read: nothing can write a stamp from outside Figma.
 - *Measured:* a node renamed by hand keeps its shared plugin data. A person's copy of a variable, style or node carries the original's data; the docs say nothing about copies.
-- **`figma.clientStorage`** is different: 5 MB per plugin, on the person's machine, not synced, lost with the browser cache or a new plugin id ([clientStorage](https://developers.figma.com/docs/plugins/api/figma-clientStorage/)). Toghen keeps its recent documents there. Never keep anything another machine or person needs there.
+- **`figma.clientStorage`** is different: 5 MB per plugin, on the person's machine, not synced, lost with the browser cache or a new plugin id ([clientStorage](https://developers.figma.com/docs/plugins/api/figma-clientStorage/)). Toghen keeps its recent documents and its window sizes there. Never keep anything another machine or person needs there.
 
 ## Libraries: what no API can do
 
@@ -111,14 +111,14 @@ Under `dynamic-page`, only the current page is loaded ([accessing the document](
   - an imported component's node id changes between calls;
   - imported objects cannot be `remove()`d. With the library not enabled, unused imports dropped out within minutes.
 - *Measured:* a style has no `getPublishStatusAsync` at runtime, although the typings give it one. An imported variable's `getPublishStatusAsync` throws.
-- **In Toghen (figma 0.3.0):** a run takes names from a library only when `--use "<library name>"` declares it, by the name the target's lock holds; it imports by the lock's keys. Preferred values by `name=` are refused by name in Figma until the desktop app shows Figma takes a resolved component's key, local ones included; write `key=`. The commands are `toghen:pipeline`'s.
+- **In Toghen (figma 0.3.1):** a run takes names from a library only when `--use "<library name>"` declares it, by the name the target's lock holds; it imports by the lock's keys. Preferred values by `name=` are refused by name in Figma until the desktop app shows Figma takes a resolved component's key, local ones included; write `key=`. The commands are `toghen:pipeline`'s.
 - **A library collection's mode is not pinned in Figma yet.** No API imports a collection by key: the route would be to import one of its variables by key, read its collection (*measured:* it comes with its modes, `remote: true`), and call `setExplicitVariableModeForCollection` on it. Importing is measured; pinning a remote collection is not. So Toghen refuses a `modes` line naming a `--use` library's collection, a dry run as a real one: `… a library collection's mode ("<collection>" in library "<library>") is not measured in Figma yet; pin it on FigCraft, or use a local collection`. FigCraft pins it.
 
 ## Undo: trust the measurement, not the docs
 
 - *Documented:* plugin actions are not committed to undo history by default; `figma.commitUndo()` marks a boundary; `figma.triggerUndo()` reverts to the last commit ([commitUndo](https://developers.figma.com/docs/plugins/api/properties/figma-commitundo/), [figma global](https://developers.figma.com/docs/plugins/api/figma/)).
 - *Measured, and it holds:* in five trials of six, `triggerUndo()` also reverted work from **before** the last `commitUndo()`, including a frame made before the commit. An undo after a failed run can delete a person's earlier work.
-- So: **never use `triggerUndo()` to roll a run back.** Toghen does not. A run that fails partway leaves what it wrote, and the next run, which reconciles by stamp, completes it. Through `use_figma`, a failed script rolls back entirely by itself (*measured*).
+- So: **never use `triggerUndo()` to roll a run back.** Toghen does not. A run that fails partway leaves what it wrote, and the next run, which reconciles by stamp, completes it. Through `use_figma`, a failed script rolls back entirely by itself (*reported once*, by another project's scripts).
 
 ## Automation limits
 
@@ -137,10 +137,6 @@ Under `dynamic-page`, only the current page is loaded ([accessing the document](
 | Whole-document search | `loadAsync` per page is the dynamic-page route | plugin still needs `loadAllPagesAsync` for document-wide `findAllWithCriteria`; `use_figma` does not | the measurement: search per page |
 | Style publish status | every style has `getPublishStatusAsync` (typings) | absent at runtime | the measurement |
 | Slot wiring key | guide: `slotContentId`; typings 1.143.0 and the `SlotNode` page: not listed | `slotContentId` is what Figma uses | the guide and the measurement |
-| `layoutWrap` on a vertical frame | allowed since Update 140 | accepted, measured before the docs said so | both agree now |
-| Pattern fills | settable with `setFillsAsync` since Update 123 | an older note said they cannot be set | the docs; the note is stale |
-| Mode limits | Professional 10, Organization 20 | 10 on Professional, measured | both; Toghen uses 10 everywhere |
-| `clientStorage` quota | 5 MB per plugin, per machine | an older note said no quota is named | the docs |
 
 ## Before acting on a file
 
