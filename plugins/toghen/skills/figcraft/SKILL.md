@@ -7,7 +7,7 @@ metadata:
   documents: figcraft
   version: "0.21.0"
   checked: "2026-12-25"
-allowed-tools: Bash Read
+allowed-tools: Bash(pnpm toghen-figma check *) Read
 ---
 
 # Toghen into FigCraft
@@ -24,6 +24,7 @@ A source written `<package>/<file>` is a file of Toghen's repositories, `https:/
 
 What was run, with synthetic files:
 - **With the build of figma 0.3.1, before its release:** the refusals and what is planned again, on both versions of FigCraft; on 0.21.0 alone, a slot's limits, a library and a `--use` run, and files built by 0.1.22, 0.2.1 and 0.3.0.
+- **With what changed after 0.3.1,** on 0.20.0 alone: the exit codes of a dry run, `lock --dry-run`, the stop beside an enabled library, and a size outside a limit that is a token.
 - **With the build of 0.3.0,** on 24 December: syncs, library, `--use` and `lock` runs, each twice. With 0.2.0 and 0.2.1, from npm: the other hand edits and messages. Both versions of FigCraft gave the same results except where a sentence names one.
 - **Live,** one run into the 0.21.0 app, on 23 December, with the build that became 0.2.0. The messages about a tab that moves, the waits and the undo steps were read, not run.
 
@@ -52,7 +53,8 @@ FigCraft runs no Figma plugin, so Toghen reaches it from its command line. It us
   - The second instance keeps its windows and tabs in the person's preferences, so their next start may reopen those instead of their own. To keep it apart, give the app (`open --env …`) and the run the same `FIGCRAFT_CONFIG_DIR=<scratch folder>` (*documented*, not run).
 - **Do not edit Toghen's data by hand:** the `-toghen` divider page, a layer's `toghen.stamp`, a layer's `toghen.unreported`. A lost record is not an error, but the next run becomes a first run.
 - **Nobody edits variables or styles while a run writes.** The run reads them back once, after its last write, and stamps what it finds: a value a person changed meanwhile is taken for Toghen's, and never reported as drift (a value changed by hand).
-- **Dry-run first.** `--dry-run` writes nothing and saves nothing, headless included.
+- **Dry-run first.** `--dry-run` writes nothing and saves nothing, headless included, and exits 1 where the real run would stop.
+- **Every command here but `pnpm toghen-figma check` asks the person first,** a dry run and `figcraft-cli` included, and that is meant. An unattended agent needs a permission of its own (`toghen:pipeline`, `commands.md`, *A CI job*).
 - **`--library` saves the library file, live too.** The run publishes the library and saves it at its path, since FigCraft shows a library to other files only once it is saved. Name a library file that is the run's to save.
 
 ## Driving essentials
@@ -131,7 +133,7 @@ pnpm toghen-figma sync tokens/mini.resolver.json components/*.component.kdl --fi
 
 - **A dry run** builds, publishes, enables and accepts nothing. It says whether the target has the library enabled and what updates wait. It finds the library by the id the target's lock holds, so one that moved reads `Dry run: "<target>" has the library at <old path>; a run would point it at <path>.`
 - **A failed build publishes nothing** and leaves the target untouched.
-- **`lock`** does step 4 alone: `pnpm toghen-figma lock design/kit.figcraft --figcraft-file design/app.figcraft`. Use it after publishing by hand. It takes `--dry-run`. A file that does not exist stops both: `lock <path>: there is no file <absolute path>; nothing was written`.
+- **`lock`** does step 4 alone: `pnpm toghen-figma lock design/kit.figcraft --figcraft-file design/app.figcraft`. Use it after publishing by hand. It takes `--dry-run`, which exits 1 where the target has the library enabled and FigCraft cannot read its file. A file that does not exist stops both: `lock <path>: there is no file <absolute path>; nothing was written`.
 - **`--prune` with `--library`** removes from the library the variables and styles no token has any more, which other files may use: their locks keep the keys until their next `lock` or `--use` run.
 
 **The lock in FigCraft** has the shape of Figma's (`reference.md`, *The lock*), kept in the record on the `-toghen` divider. Its entry is keyed by the library file's name without `.figcraft` (`kit`), and holds the library's `id`, and no path, beside the components, styles and variables. Every run is given the path again. FigCraft's own link to the library, in the same file, stays absolute.
@@ -150,7 +152,7 @@ pnpm toghen-figma components docs/*.artboard.kdl --resolver tokens/mini.resolver
 - `--use` and `--library` together are refused.
 - **Do not sync the library's own tokens into the file that uses it.** Change them with `--library`, and build the file's own components and artboards with `components … --use`.
   - Once the file holds a variable taken from the library, `variables` or `sync` without `--library` stops, a dry run too: `This file uses a library that has collections named "mini", … and FigCraft keeps one collection of a name in a file. …`
-  - Before that, with the library only enabled, the sync goes through and makes a second set of everything. The next `--use` run then stops at each name, `… is in this file (…) and in library "kit": a name found in both stops the build; …`.
+  - Before that, with the library only enabled, it stops too: `This file has enabled the library "kit", which already has "mini/palette/white", … A sync would make them here a second time, …`. A library FigCraft cannot read, as one in a folder a headless run does not name, is answered from the lock; where that has none of the names, the run warns and goes on.
 
 **Copies.** What a file takes from a library is a read-only copy: variables, collections and styles under the library's id as a prefix, components on no page. Toghen never reads a copy as the file's own.
 
@@ -199,7 +201,8 @@ FigCraft unhooks a variable when another plain value is written to the bound fie
   - on the second run alone: a frame that hugs across its flow, whose first layer fills it (`layoutSizingVertical` of the frame);
   - on every run, though `check` and the build pass them. Change the file:
     - a text with `textAutoResize` and a `minWidth` or a `maxWidth`, by how long its words are: `WIDTH_AND_HEIGHT` where the limit sets the width, `HEIGHT` beside `layoutSizingHorizontal=HUG` where the words do;
-    - a `(literal)` size outside a limit that is a token: `width=(literal)4` under `minWidth="{space.sm}"`, which is 8;
+    - a minimum over a maximum, where one of the two is a token;
+    - a `(literal)` size outside a limit that is a token, in a pinned mode that gives the token another value: the run reads its default;
     - a `fontSize` below 1;
     - an instance that follows an `INSTANCE_SWAP` property, with a `set` text equal to a component's name.
 
@@ -230,9 +233,10 @@ FigCraft unhooks a variable when another plain value is written to the bound fie
   - `rotation=-180`: write 180;
   - a turned layer that fills one axis and has a `(literal)` size on the other;
   - a layer that fills the axis its frame hugs, beside another, along the flow or in a grid;
-  - `maxLines` beside `maxHeight`.
+  - `maxLines` beside `maxHeight`;
+  - a `(literal)` size outside a limit that is a token, `width=(literal)4` under `minWidth="{space.sm}"`, which is 8, on a layer a layout holds. A size that is a token passes.
 
-**A layout the file drops.** Where a frame or a slot has a layout and its file no longer gives a `layoutMode`, that file is not built, `--overwrite-drift` or not, in Figma as here: write `layoutMode=NONE`, or the layout back. **A dry run only warns of it, and exits 0:** `warning: member "Lay", layer "Lay": the file no longer gives it a layoutMode, and its layout, HORIZONTAL, would stay; …`.
+**A layout the file drops.** Where a frame or a slot has a layout and its file no longer gives a `layoutMode`, that file is not built, `--overwrite-drift` or not, in Figma as here: write `layoutMode=NONE`, or the layout back. **A dry run says it as a warning, and exits 1:** `warning: member "Lay", layer "Lay": the file no longer gives it a layoutMode, and its layout, HORIZONTAL, would stay; …`.
 
 **What `check` refuses stops the whole run** before anything is written, with `<file>:<line>:<column> …`. Two kinds were built before 0.3.1: a `rotation` past half a turn (270 is written -90), and a text whose sizing denies its `textAutoResize`, such as `HUG` beside `NONE`.
 

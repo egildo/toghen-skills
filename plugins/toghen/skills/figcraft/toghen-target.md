@@ -122,7 +122,7 @@ What a run does not see:
 
 ## What it refuses by name
 
-A component or artboard file that asks for one of these is not built; the run goes on with the others, and exits 1. It says `<file>: was not built: will not build "<component>": nothing was written`, or `was not planned:` in a dry run, then one line for each reason. A line about a layer begins `"<component>" <address>: `; one about a property, `"<component>": `. The last six rows end with the line of the file, `(line 2)`:
+A component or artboard file that asks for one of these is not built; the run goes on with the others, and exits 1. It says `<file>: was not built: will not build "<component>": nothing was written`, or `was not planned:` in a dry run, then one line for each reason. A line about a layer begins `"<component>" <address>: `; one about a property, `"<component>": `. The last seven rows end with the line of the file, `(line 2)`:
 
 | Refused | The line says | Why |
 |---|---|---|
@@ -138,8 +138,9 @@ A component or artboard file that asks for one of these is not built; the run go
 | a turned layer that fills one axis, with a `(literal)` size on the other | `it is turned, has layoutSizingHorizontal=FILL and gives its height, which FigCraft changes as the layer fills, so every run would write it again; give it a width in place of FILL, or drop the height or the rotation` | filling moves both sizes. Half a turn, a token for the size, or a hidden layer passes |
 | a layer that fills the axis its frame hugs, beside another, along the flow or in a grid | `it fills the width of "Fil", which hugs it, and FigCraft fixes one of the two, so every run would find it changed; give "Fil" a width in place of HUG, or "In" in place of FILL` | Figma lets the child fill. With no other child, `check` refuses it in both targets |
 | `maxLines` beside `maxHeight` | `it has maxLines and maxHeight, and FigCraft keeps one of the two, so every run would find it changed; drop one` | it keeps the one written last |
+| a `(literal)` size outside a limit that is a token, on a layer its own layout or its parent's holds | `width is 4, under its minWidth {space.sm}, which is 8, and FigCraft keeps the limit, so every run would write it again; write a width of at least 8, or drop one of the two` | the token is read at its default, to two decimals. In a dry run, an instance of a component the same run would make passes |
 
-A layout the file drops stops that file in the same way, in Figma too. A dry run says each line as a `warning:` and exits 0:
+A layout the file drops stops that file in the same way, in Figma too. A dry run says each line as a `warning:`, then `A run does not build Lay: its warnings say why.`, and exits 1:
 - **The file had a `layoutMode` and gives none now:** `member "Lay", layer "Lay": the file no longer gives it a layoutMode, and its layout, HORIZONTAL, would stay; write layoutMode=NONE to turn it off, or layoutMode=HORIZONTAL to keep it`.
 - **An earlier version ran after the file dropped it,** and the file now places a layer in that frame: `member "Lay", layer "Lay": the file gives it no layoutMode, it has a layout, HORIZONTAL, and the file gives "In" x, and gives "In" y; write layoutMode=NONE …`. Where it places none, nothing is said and the layout stays.
 

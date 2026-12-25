@@ -29,11 +29,11 @@ pnpm toghen-figma components docs/chip.artboard.kdl --resolver tokens/mini.resol
 ```
 
 - The run builds in `kit.figcraft` (made if it does not exist), publishes and saves it, then in the target enables it, accepts its updates and writes the lock entry `kit`. Headless, both files are open in one session and the target is saved last. Live, the target is the file FigCraft shows, and the person saves it.
-- A dry run builds, publishes and accepts nothing, and says what updates wait. It finds the library by the id the target's lock holds, so for a library that moved it says `a run would point it at <path>`. A failed build publishes nothing.
+- A dry run builds, publishes and accepts nothing, and says what updates wait. It finds the library by the id the target's lock holds, so for a library that moved it says `a run would point it at <path>`. A failed build publishes nothing. `lock --dry-run` exits 1 where the target has the library enabled and FigCraft cannot read its file; for one not enabled yet it does not look.
 - `pnpm toghen-figma lock design/kit.figcraft --figcraft-file design/app.figcraft` does the target's half alone, after a library published by hand.
 - Keys are `<library id>:<asset id>`. A Figma key in a component file is refused by name. Name components by name and declare the library.
 - `toghen:figcraft` has the details: copies, the relink, what is not built.
-- **Do not sync the library's tokens into the file that uses it.** FigCraft keeps one collection of a name in a file, a library's included, so `variables` or `sync` without `--library` stops there before writing. Name the library with `--library`, or sync under another collection name. With the library only enabled in the file, and nothing taken from it yet, the sync goes through and makes a second set of variables, styles and components; the next `--use` run then stops at each name, `… is in this file (…) and in library "kit": a name found in both stops the build; …`.
+- **Do not sync the library's tokens into the file that uses it.** FigCraft keeps one collection of a name in a file, a library's included, so `variables` or `sync` without `--library` stops there before writing. Name the library with `--library`, or sync under another collection name. With the library only enabled in the file, and nothing taken from it yet, the sync stops too, a dry run included, and in Figma as well: `This file has enabled the library "kit", which already has "mini/palette/white", …`. One shared collection and variable name is enough. A dry run with `--use` does not see it where the file has not enabled the library yet; the real run enables it, then stops.
 
 ## `--use`, in both
 

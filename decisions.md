@@ -387,3 +387,38 @@ On the builds before their release, with synthetic files, headless.
 **`--fresh`.** FigCraft's docs at v0.21.0 name it, and the app's usage line does not. The app's code tests for it beside `--control`, seen in the binary; no app was started.
 
 **Not run:** Figma, the FigCraft app, and the packages from npm.
+
+## Ruled: only the commands that read run without asking (25 December 2026)
+
+**Status:** built, not released. Answer 9a of house's `.reference/plans/workspace/plan-2026-12-25-questions.md`.
+
+**What was wrong.** The three skills had a bare `Bash` in `allowed-tools`, so an agent could run any shell command without asking, `--allow-breaking` and `--overwrite-drift` included.
+
+**Now** `toghen:pipeline` allows `Bash(pnpm toghen-query *)`, `Bash(pnpm toghen-figma check *)` and `Bash(pnpm toghen-figma members *)`; `toghen:figcraft` the second alone; `toghen:figma` no shell command. `Read`, `Grep`, `Glob` and `WebFetch` stay where they were.
+
+**Why these three.** Read in the code of figma and query: none has a flag that writes a file or reaches a target, and `UPDATE_SESSIONS` is read by query's tests, not by its command. pnpm hands every word after the command's name on to it, `-C`, `--config.…` and `--` included (run on pnpm 10.17.1).
+
+**What a wildcard lets through.** Claude Code's documentation (code.claude.com, *Configure permissions* and *Skills*, read on 25 December 2026), and a run of version 2.1.355 in Manual mode with fake commands and a skill with the pipeline skill's list:
+
+| After an allowed command | The documentation | The run |
+|---|---|---|
+| `&& touch f`, `\| tee f` | each command of a compound one must be allowed by itself | asked |
+| `> f` | the rule allows the command, not the target, which is checked by itself | asked, for a file inside the working folder too |
+| `"$(touch f)"` | not said for a rule that allows | asked |
+| `UPDATE_SESSIONS=1` before it | only variables known to be safe are passed over | asked |
+| `2>&1 \| head` | file descriptors and the built-in reading commands need no yes | ran |
+
+In a mode that accepts edits, a `>` inside the working folder may pass without a question: that is the person's choice of mode, and was not run.
+
+**Left out, so they ask:**
+
+- **Every dry run.** A wildcard cannot tell `--dry-run` from a run without it, and `*` takes in the two flags of the person.
+- **`npx toghen-query` and `npx toghen-figma`.** Where the package is not installed, npx looks on npm for a package of the command's own name, and Toghen's are `@toghen/query` and `@toghen/figma`.
+- **The package.json scripts.** What `pnpm tokens:check` runs is the repository's to say.
+- **`figcraft-cli`.** It writes files, and its code was not read.
+
+**The limits.** The permission lasts for the turn that loads the skill. A person's own settings can allow more, and a rule is no wall around a program. An unattended run has nobody to answer, so what is not allowed is denied: `commands.md`, *A CI job*, says to give it rules of its own.
+
+## The skills follow the answers of 25 December 2026 (25 December 2026)
+
+The rest of the answers, as the skills now say them, not released: a dry run that exits as the real run would, `lock --dry-run` too; the stop of a sync beside an enabled library; what `check` refuses more, blueprints and the names of a conventions file; a literal size outside a limit that is a token, refused in FigCraft; two new warnings of postcss and a wider one; query's `not-looked-at` and `read from`; the mode in lib's messages. The worked example and most of the messages were run on the branches, headless on `figcraft-cli` 0.20.0 alone; the warning for a library that cannot be read, the conventions file, `has no value in` and `takes lengths` were read in the code. Answer 2a is not built, so only `--prune` tells of a set left over.
