@@ -99,7 +99,7 @@ The connector may also require a `create_session` call before file tools. That t
   - `fetch`, `DecompressionStream` and `TextDecoder` are not defined. `Object.hasOwn` and `BigInt` are.
   - `new Function(source)` works, so code kept in shared plugin data can be evaluated by a later call.
   - A failed script rolls back entirely (reported once, by another project's scripts). Never run two scripts at once against one file.
-  - The page context resets on every call: `await figma.setCurrentPageAsync(page)` at most once per script.
+  - From the same scripts, once: the page context resets on every call; use `await figma.setCurrentPageAsync(page)` at most once per script.
   - `figma.fileKey` reads through the connector, which proves nothing for a plugin without `enablePrivatePluginApi`.
   - `figma.root.name` reads `Document`, not the file's name.
 - *Measured:* what `use_figma` allows is not always what a plugin under `dynamic-page` allows (see SKILL.md, *Pages*). Code tried in `use_figma` must still be checked in the plugin.
