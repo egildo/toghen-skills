@@ -25,7 +25,7 @@ A source written `<package>/<file>` is a file of Toghen's repositories, `https:/
 What was run, with synthetic files:
 - **With the build of figma 0.3.1, before its release:** the refusals and what is planned again, on both versions of FigCraft; on 0.21.0 alone, a slot's limits, a library and a `--use` run, and files built by 0.1.22, 0.2.1 and 0.3.0.
 - **With the build of 0.3.0,** on 24 December: syncs, library, `--use` and `lock` runs, each twice. With 0.2.0 and 0.2.1, from npm: the other hand edits and messages. Both versions of FigCraft gave the same results except where a sentence names one.
-- **Live,** one run into the 0.21.0 app, on 23 December, with the build that became 0.2.0. The messages about a tab that moves were read, not run.
+- **Live,** one run into the 0.21.0 app, on 23 December, with the build that became 0.2.0. The messages about a tab that moves, the waits and the undo steps were read, not run.
 
 FigCraft runs no Figma plugin, so Toghen reaches it from its command line. It uses FigCraft's own control socket, or a headless `figcraft-cli mcp --headless` with no app. The plans, the dry run, the stamps (what Toghen wrote, kept on what it wrote, so that a later run can tell a hand edit) and the report are the Figma run's; only the reads and the writes are FigCraft's.
 
@@ -119,8 +119,8 @@ A FigCraft library is a `.figcraft` file, published, and enabled in another file
 **The library run.** `--library` names the library's file; the target is the file FigCraft shows, or the `--figcraft-file`:
 
 ```sh
-toghen-figma sync tokens/mini.resolver.json components/*.component.kdl --figcraft 7979 --library design/kit.figcraft
-toghen-figma sync tokens/mini.resolver.json components/*.component.kdl --figcraft-file design/app.figcraft --library design/kit.figcraft
+pnpm toghen-figma sync tokens/mini.resolver.json components/*.component.kdl --figcraft 7979 --library design/kit.figcraft
+pnpm toghen-figma sync tokens/mini.resolver.json components/*.component.kdl --figcraft-file design/app.figcraft --library design/kit.figcraft
 ```
 
 1. **Both files are pinned.** Live, the library is used in its tab if open, else opened in a tab and left open. Headless, both files are open in one `figcraft-cli mcp` session. A library file that does not exist yet is made. A target that is the library itself stops the run.
@@ -131,7 +131,7 @@ toghen-figma sync tokens/mini.resolver.json components/*.component.kdl --figcraf
 
 - **A dry run** builds, publishes, enables and accepts nothing. It says whether the target has the library enabled and what updates wait. It finds the library by the id the target's lock holds, so one that moved reads `Dry run: "<target>" has the library at <old path>; a run would point it at <path>.`
 - **A failed build publishes nothing** and leaves the target untouched.
-- **`lock`** does step 4 alone: `toghen-figma lock design/kit.figcraft --figcraft-file design/app.figcraft`. Use it after publishing by hand. It takes `--dry-run`. A file that does not exist stops both: `lock <path>: there is no file <absolute path>; nothing was written`.
+- **`lock`** does step 4 alone: `pnpm toghen-figma lock design/kit.figcraft --figcraft-file design/app.figcraft`. Use it after publishing by hand. It takes `--dry-run`. A file that does not exist stops both: `lock <path>: there is no file <absolute path>; nothing was written`.
 - **`--prune` with `--library`** removes from the library the variables and styles no token has any more, which other files may use: their locks keep the keys until their next `lock` or `--use` run.
 
 **The lock in FigCraft** has the shape of Figma's (`reference.md`, *The lock*), kept in the record on the `-toghen` divider. Its entry is keyed by the library file's name without `.figcraft` (`kit`), and holds the library's `id`, and no path, beside the components, styles and variables. Every run is given the path again. FigCraft's own link to the library, in the same file, stays absolute.
@@ -141,7 +141,7 @@ toghen-figma sync tokens/mini.resolver.json components/*.component.kdl --figcraf
 **A run into a file that uses libraries.** `--use <library.figcraft>`, repeatable, on `components` and `sync`, declares the libraries the component and artboard files may take names from: components, tokens' variables, text and effect styles, through the target's lock.
 
 ```sh
-toghen-figma components docs/*.artboard.kdl --resolver tokens/mini.resolver.json --input docs/chip.data.json --figcraft-file design/app.figcraft --use design/kit.figcraft
+pnpm toghen-figma components docs/*.artboard.kdl --resolver tokens/mini.resolver.json --input docs/chip.data.json --figcraft-file design/app.figcraft --use design/kit.figcraft
 ```
 
 - Before resolving, the run enables each library and refreshes its lock entry, without accepting updates. A dry run does neither, and resolves through the lock as it is.
@@ -185,7 +185,7 @@ FigCraft unhooks a variable when another plain value is written to the bound fie
   - corner smoothing on square corners;
   - constraints where they do nothing, as on a layer in an auto layout's flow;
   - a stroke's weight, sides, align, join, cap and dashes on a layer with no stroke;
-  - the grid cell of a child that is hidden or absolute.
+  - the grid cell, and the alignment in it, of a child that is hidden or absolute.
 - **Ids can come back.** FigCraft reuses variable and style ids (the highest in use plus one), so each record entry notes what it was written on. An entry that no longer matches is dropped. Node ids never come back.
 - **A bound paint's opacity is compared too:** one set by hand is drift on `"fills"`. One equal to the colour's own alpha is taken away with no word, as an old run's.
 - **A slot's limits** are read from FigCraft from 0.21.0. For 0.20.0, which takes none, they are kept in `toghen.unreported`, and a run on 0.21.0 writes them. A slot's description is always kept there: a hand change to it is not seen.
@@ -199,7 +199,7 @@ FigCraft unhooks a variable when another plain value is written to the bound fie
   - on the second run alone: a frame that hugs across its flow, whose first layer fills it (`layoutSizingVertical` of the frame);
   - on every run, though `check` and the build pass them. Change the file:
     - a text with `textAutoResize` and a `minWidth` or a `maxWidth`, by how long its words are: `WIDTH_AND_HEIGHT` where the limit sets the width, `HEIGHT` beside `layoutSizingHorizontal=HUG` where the words do;
-    - a size outside a limit, where one of the two is a token: `width=(literal)4` under `minWidth="{space.sm}"`, which is 8;
+    - a `(literal)` size outside a limit that is a token: `width=(literal)4` under `minWidth="{space.sm}"`, which is 8;
     - a `fontSize` below 1;
     - an instance that follows an `INSTANCE_SWAP` property, with a `set` text equal to a component's name.
 
