@@ -1,6 +1,6 @@
 # Libraries: `--library`, `--use` and `lock`
 
-*Pinned to `@toghen/figma` 0.3.1 and FigCraft 0.21.0. Read this before any run that names a library.*
+*Pinned to `@toghen/figma` 0.3.2 and FigCraft 0.21.0. Read this before any run that names a library.*
 
 A library file holds the variables, styles and components; a target file uses them through its **lock**, a record in the target of the key of each set, style and variable the library holds. Two runs: `--library` builds the library and fills the target's lock, then `--use` runs the target's own files against it.
 

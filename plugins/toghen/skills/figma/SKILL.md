@@ -19,7 +19,7 @@ What an agent must know about Figma itself to run or reason about a pipeline tha
 | Thing | Version | Date | Source |
 |---|---|---|---|
 | Plugin API (manifest `api`) | `1.0.0`, latest entry Update 143 | 2026-11-18 | [plugin updates](https://developers.figma.com/docs/plugins/updates/) |
-| `@figma/plugin-typings` | 1.143.0 (figma 0.3.1 builds against ^1.143.0) | 2026-11-19 | npm `@figma/plugin-typings` |
+| `@figma/plugin-typings` | 1.143.0 (figma 0.3.2 builds against ^1.143.0) | 2026-11-19 | npm `@figma/plugin-typings` |
 | REST API | `/v1` and `/v2` endpoints, changelog to 2026-10-22 | 2026-10-22 | [REST changelog](https://developers.figma.com/docs/rest-api/changelog/) |
 | REST OpenAPI spec | `@figma/rest-api-spec` 0.47.0 | 2026-10-30 | npm `@figma/rest-api-spec` |
 | Figma MCP server | unversioned; `use_figma` beta since 2026-03-24 | read 2026-12-23 | [tools and prompts](https://developers.figma.com/docs/figma-mcp-server/tools-and-prompts/) |
@@ -111,7 +111,7 @@ Under `dynamic-page`, only the current page is loaded ([accessing the document](
   - an imported component's node id changes between calls;
   - imported objects cannot be `remove()`d. With the library not enabled, unused imports dropped out within minutes.
 - *Measured:* a style has no `getPublishStatusAsync` at runtime, although the typings give it one. An imported variable's `getPublishStatusAsync` throws.
-- **In Toghen (figma 0.3.1):** a run takes names from a library only when `--use "<library name>"` declares it, by the name the target's lock holds; it imports by the lock's keys. Preferred values by `name=` are refused by name in Figma until the desktop app shows Figma takes a resolved component's key, local ones included; write `key=`. The commands are `toghen:pipeline`'s.
+- **In Toghen (figma 0.3.2):** a run takes names from a library only when `--use "<library name>"` declares it, by the name the target's lock holds; it imports by the lock's keys. Preferred values by `name=` are refused by name in Figma until the desktop app shows Figma takes a resolved component's key, local ones included; write `key=`. The commands are `toghen:pipeline`'s.
 - **A library collection's mode is not pinned in Figma yet.** No API imports a collection by key: the route would be to import one of its variables by key, read its collection (*measured:* it comes with its modes, `remote: true`), and call `setExplicitVariableModeForCollection` on it. Importing is measured; pinning a remote collection is not. So Toghen refuses a `modes` line naming a `--use` library's collection, a dry run as a real one: `… a library collection's mode ("<collection>" in library "<library>") is not measured in Figma yet; pin it on FigCraft, or use a local collection`. FigCraft pins it.
 
 ## Undo: trust the measurement, not the docs

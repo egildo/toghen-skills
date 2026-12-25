@@ -1,6 +1,6 @@
 # Assets: what Toghen does not make
 
-*Pinned to `@toghen/figma` 0.3.1 and FigCraft 0.21.0. Read this when fonts, icons or images are asked for or missing.*
+*Pinned to `@toghen/figma` 0.3.2 and FigCraft 0.21.0. Read this when fonts, icons or images are asked for or missing.*
 
 | Asset | Toghen does | The pipeline must |
 |---|---|---|

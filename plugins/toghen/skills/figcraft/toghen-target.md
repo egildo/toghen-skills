@@ -1,4 +1,4 @@
-# Toghen's FigCraft target, at `@toghen/figma` 0.3.1
+# Toghen's FigCraft target, at `@toghen/figma` 0.3.2
 
 SKILL.md says what to do, and what was run to check both files; this file has every message in full, and the reasons. The commands, their order and the CSS and Figma sides are `toghen:pipeline`'s. The authority is Toghen's own `figma/specs.md` (*FigCraft*) and `figma/reference.md` (*Into FigCraft*, *Headless*, *Libraries in FigCraft*, *The lock*).
 
@@ -161,7 +161,7 @@ Skipped in the variable plan, with a line: a `transition`; a `cubicBezier` on 0.
 
 ## A file an older Toghen built
 
-What a run of 0.3.1 still shows, or asks for, on a file an earlier version built. What each version changed, and why, is in `figma/decisions.md`, from 25 October 2026 on.
+What a run of 0.3.2 still shows, or asks for, on a file an earlier version built. What each version changed, and why, is in `figma/decisions.md`, from 25 October 2026 on.
 
 | Built by | What shows | What to do |
 |---|---|---|

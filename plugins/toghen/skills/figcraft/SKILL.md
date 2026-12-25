@@ -2,7 +2,7 @@
 name: figcraft
 description: Use when Toghen writes into FigCraft, the open-source Rust design app with Figma's model (github storytold/figcraft) — `toghen-figma variables | components | sync | lock` with `--figcraft <port>` or `--figcraft-file <path.figcraft>` — or when reading what such a run left behind (its messages, the `-toghen` divider, `toghen.stamp` layer data, drift, the lock, and what Toghen builds in FigCraft and refuses by name). Covers the pinned file, write-then-bind as Toghen meets it, headless runs in CI, FigCraft libraries (`--library <file.figcraft>`, `lock`, `--use`, keys, preferred values by name, a library collection's mode in `modes`), instance sizes on an artboard, and the few driving essentials a reader needs. For driving FigCraft itself, use `artcraft:figcraft`. Not the Figma plugin of the same name.
 license: MIT
-compatibility: Documents FigCraft 0.21.0 (app and figcraft-cli), docs tag v0.21.0, through Toghen @toghen/figma 0.3.1; checked 25 December 2026 with the build of figma 0.3.1 before its release, headless against figcraft-cli 0.21.0 and 0.20.0; one live run into the 0.21.0 app, on 23 December with the build that became figma 0.2.0
+compatibility: Documents FigCraft 0.21.0 (app and figcraft-cli), docs tag v0.21.0, through Toghen @toghen/figma 0.3.2; checked 25 December 2026 with builds of figma 0.3.1 and 0.3.2 before their release, headless against figcraft-cli 0.21.0 and 0.20.0; one live run into the 0.21.0 app, on 23 December with the build that became figma 0.2.0
 metadata:
   documents: figcraft
   version: "0.21.0"
@@ -17,14 +17,14 @@ allowed-tools: Bash(pnpm toghen-figma check *) Read
 | App | FigCraft 0.21.0 (16 December 2026) | `gh release list -R storytold/figcraft` |
 | Command line | `figcraft-cli` 0.21.0; a headless run needs 0.19.0 or later | the same release |
 | Docs | tag `v0.21.0` | `docs/` in the repository at the tag, never `main`; `figcraft-cli commands --json` prints the command list |
-| Toghen | `@toghen/figma` 0.3.1; what a file built by an older one still shows is in [toghen-target.md](toghen-target.md), *A file an older Toghen built* | `figma/specs.md`, *FigCraft*; `figma/reference.md`, *Into FigCraft*, *Headless*, *Libraries in FigCraft*, *The lock* |
+| Toghen | `@toghen/figma` 0.3.2; what a file built by an older one still shows is in [toghen-target.md](toghen-target.md), *A file an older Toghen built* | `figma/specs.md`, *FigCraft*; `figma/reference.md`, *Into FigCraft*, *Headless*, *Libraries in FigCraft*, *The lock* |
 | Checked | 25 December 2026, headless against `figcraft-cli` 0.21.0 and 0.20.0; what ran, and what was only read, is below | the skills repository's `decisions.md`, and its earlier entries for what older versions did |
 
 A source written `<package>/<file>` is a file of Toghen's repositories, `https://codeberg.org/Toghen/<package>/src/branch/main/<file>`. The `reference.md` meant here is figma's, which is in the npm package too.
 
 What was run, with synthetic files:
 - **With the build of figma 0.3.1, before its release:** the refusals and what is planned again, on both versions of FigCraft; on 0.21.0 alone, a slot's limits, a library and a `--use` run, and files built by 0.1.22, 0.2.1 and 0.3.0.
-- **With what changed after 0.3.1,** on 0.20.0 alone: the exit codes of a dry run, `lock --dry-run`, the stop beside an enabled library, and a size outside a limit that is a token.
+- **With what 0.3.2 changed,** on 0.20.0 alone: the exit codes of a dry run, `lock --dry-run`, the stop beside an enabled library, and a size outside a limit that is a token.
 - **With the build of 0.3.0,** on 24 December: syncs, library, `--use` and `lock` runs, each twice. With 0.2.0 and 0.2.1, from npm: the other hand edits and messages. Both versions of FigCraft gave the same results except where a sentence names one.
 - **Live,** one run into the 0.21.0 app, on 23 December, with the build that became 0.2.0. The messages about a tab that moves, the waits and the undo steps were read, not run.
 

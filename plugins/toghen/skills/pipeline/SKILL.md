@@ -2,10 +2,10 @@
 name: pipeline
 description: Use when design tokens (DTCG files, a resolver document) and component or artboard files (.component.kdl, .artboard.kdl) must become CSS, Figma variables, styles and component sets, or a FigCraft file, with toghen-figma, toghen-query or @toghen/postcss; when one of their messages, a failed check, or a drift or breaking line must be understood; or when writing the npm scripts and the CI job for it. Covers the order of a run, dry runs, pairing with the Figma plugin, headless FigCraft runs, libraries, and what only a person may decide. Load this first; then toghen:figcraft for what a run leaves in a FigCraft file, toghen:figma for what Figma allows.
 license: MIT
-compatibility: "Documents Toghen @toghen/figma 0.3.1 (lib, postcss and query 0.4.1) and FigCraft 0.21.0, checked 25 December 2026"
+compatibility: "Documents Toghen @toghen/figma 0.3.2 (lib, postcss and query 0.4.2) and FigCraft 0.21.0, checked 25 December 2026"
 metadata:
   documents: "toghen"
-  version: "0.3.1"
+  version: "0.3.2"
   checked: "2026-12-25"
 allowed-tools: Bash(pnpm toghen-query *) Bash(pnpm toghen-figma check *) Bash(pnpm toghen-figma members *) Bash(pnpm toghen-figma --help) Read Grep Glob
 ---
@@ -16,11 +16,11 @@ allowed-tools: Bash(pnpm toghen-query *) Bash(pnpm toghen-figma check *) Bash(pn
 
 | What | Version | Source |
 |---|---|---|
-| `@toghen/figma` (the `toghen-figma` command and the Figma plugin) | 0.3.1 | `figma/package.json`; npm |
-| `@toghen/lib`, `@toghen/postcss`, `@toghen/query` (`toghen-query`) | 0.4.1 | each package's `package.json`; npm |
+| `@toghen/figma` (the `toghen-figma` command and the Figma plugin) | 0.3.2 | `figma/package.json`; npm |
+| `@toghen/lib`, `@toghen/postcss`, `@toghen/query` (`toghen-query`) | 0.4.2 | each package's `package.json`; npm |
 | FigCraft app and `figcraft-cli` | 0.21.0, measured on 0.20.0 too, which **cannot open a file that holds an easing** (*FigCraft, headless*, below). A headless run needs `figcraft-cli` 0.19.0 or later | FigCraft's `docs/` at tag `v0.21.0`; `figma/decisions.md` |
 | Figma | the desktop app only; the browser app is not measured | `figma/decisions.md` (*Open questions › The command line*) |
-| Checked | 25 December 2026, headless, on the builds of these versions before their release; what changed after them on 0.20.0 alone. Figma and the FigCraft app were not run | the skills repository's [decisions.md](https://codeberg.org/Toghen/skills/src/branch/main/decisions.md) |
+| Checked | 25 December 2026, headless, on builds before the release: the whole on 0.3.1, what 0.3.2 changed by itself. Figma and the FigCraft app were not run | the skills repository's [decisions.md](https://codeberg.org/Toghen/skills/src/branch/main/decisions.md) |
 
 If the installed Toghen is newer, read `pnpm toghen-figma --help` and the guide before trusting a flag here.
 
@@ -106,7 +106,7 @@ docs/*.artboard.kdl ────────┤                 ├─ FigCraft 
 --input data.json ──────────┘                 └─ checks          toghen-figma check / members, toghen-query (no target)
 ```
 
-The formats are documented once, in Toghen. Read them there: `<package>/<file>` is `https://codeberg.org/Toghen/<package>/src/tag/v<version>/<file>`, with the version you have installed (figma and ui 0.3.1; lib, postcss and query 0.4.1 here). Of these files, npm brings only figma's guide, reference and component files, in `node_modules/@toghen/figma/`.
+The formats are documented once, in Toghen. Read them there: `<package>/<file>` is `https://codeberg.org/Toghen/<package>/src/tag/v<version>/<file>`, with the version you have installed (figma and ui 0.3.2; lib, postcss and query 0.4.2 here). Of these files, npm brings only figma's guide, reference and component files, in `node_modules/@toghen/figma/`.
 
 - Tokens, resolver, parts, vocabulary: `lib/model.md`, `lib/guide.md`, `lib/reference.md` (*load*).
 - Component and artboard files: `figma/component-files.md`.

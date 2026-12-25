@@ -1,6 +1,6 @@
 # Commands, flags and exit codes
 
-*Pinned to `@toghen/figma` 0.3.1 and `@toghen/query` and `@toghen/postcss` 0.4.1, checked 25 December 2026, with what changed after them, against the usage text both commands print, and on the worked example. The authority is the usage text in `figma/cli/main.ts` and `figma/reference.md` (*The command line: toghen-figma*, *Into FigCraft*, *Headless*, *The lock*).*
+*Pinned to `@toghen/figma` 0.3.2 and `@toghen/query` and `@toghen/postcss` 0.4.2, checked 25 December 2026 against the usage text both commands print, and on the worked example. The authority is the usage text in `figma/cli/main.ts` and `figma/reference.md` (*The command line: toghen-figma*, *Into FigCraft*, *Headless*, *The lock*).*
 
 In this file: [How to call it](#how-to-call-it) · [`toghen-figma`](#toghen-figma) · [`toghen-query`](#toghen-query) · [The CSS build](#the-css-build) · [npm scripts](#npm-scripts-a-full-set) · [A CI job](#a-ci-job)
 

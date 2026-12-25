@@ -441,3 +441,7 @@ Two things were true before and not said: `--prune` in a library removes sets to
 Run on the branch, headless on `figcraft-cli` 0.20.0, and all but the two documents on 0.21.0. Figma and the running app were not used.
 
 **Found in review.** In FigCraft a dry run with `--skip-unchanged` missed a set a person had put in a frame of their own. figma now reads such a frame; a set put inside an artboard is still missed, and `commands.md` says so. Run headless on 0.20.0 and 0.21.0, the set inside an artboard on 0.21.0 alone.
+
+## Released: the plugin is 0.3.2 (25 December 2026)
+
+It documents figma and ui 0.3.2, and lib, postcss and query 0.4.2. The entries of 25 December 2026 above that no earlier release holds are in this version.
