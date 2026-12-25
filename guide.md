@@ -17,6 +17,12 @@ claude plugin install toghen@toghen
 
 `egildo/toghen-skills` is the GitHub mirror of this repository, which lives on Codeberg. In a session: `/plugin marketplace add egildo/toghen-skills`. While working on the skills themselves, load them in place from a checkout: `claude --plugin-dir plugins/toghen`, then `/reload-plugins` after an edit.
 
+## Use
+
+The skills load by themselves when a task matches. In the design system's repository ask, for example, "check my component files against the tokens", or "plan a sync into `design/kit.figcraft` and show me what would break". To load one by name, type `/toghen:pipeline`.
+
+The Claude Code plugin brings no code. Toghen itself is installed in the repository from npm, as the pipeline skill's setup says.
+
 ## Update
 
 The plugin's `version` is the version of the skills' text, not of the software they describe. A user receives a change only when it moves: `claude plugin marketplace update toghen`, then `claude plugin update toghen@toghen`.
