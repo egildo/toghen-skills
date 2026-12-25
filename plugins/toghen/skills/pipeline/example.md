@@ -1,6 +1,6 @@
 # A worked example: `mini`
 
-*A synthetic design system. On 25 December 2026 it was written out from this file and [commands.md](commands.md) and run, on the builds of figma 0.3.1 and lib, postcss and query 0.4.1 before their release: the checks, the CSS build, and the headless FigCraft runs, each twice, with `FIGCRAFT_NO_SYSTEM_FONTS=1`, and the same output from `figcraft-cli` 0.21.0 and 0.20.0. The runs into Figma and into a live FigCraft were not made; what a Figma run should end with is read from the code.*
+*A synthetic design system. On 25 December 2026 it was written out from this file and [commands.md](commands.md) and run, on the builds of figma 0.3.1 and lib, postcss and query 0.4.1 before their release: the checks, the CSS build, and the headless FigCraft runs, each twice, with `FIGCRAFT_NO_SYSTEM_FONTS=1`, and the same output from `figcraft-cli` 0.21.0 and 0.20.0. The checks, the CSS build and the headless runs were run again that day with what changed after those builds, on 0.20.0 alone. The runs into Figma and into a live FigCraft were not made; what a Figma run should end with is read from the code.*
 
 In this file: [The files](#the-files) · [Checks](#a-checks-no-target) · [Figma, first build](#b-figma-first-build) · [FigCraft, live](#c-figcraft-live) · [FigCraft, headless](#d-figcraft-headless-ci) · [The CSS it makes](#the-css-it-makes-excerpt-verified)
 
@@ -204,7 +204,7 @@ FRAME Page layoutMode=VERTICAL layoutSizingHorizontal=HUG layoutSizingVertical=H
 ```sh
 pnpm tokens:check     # incomplete: (none), holes: (none), non-factorable: (none), same-css-name: (none),
                       # unresolvable: (none), uncomputable: (none), mismatched-types: (none), changing-types: (none),
-                      # collisions: (none)
+                      # collisions: (none), then "not-looked-at: …", since the document has two modifiers
 pnpm figma:lint       # 2 files read: no errors
 pnpm css              # dist/mini.css; no [object Object], no t( or toghen( left
 pnpm toghen-figma members tokens/mini.resolver.json components/chip.component.kdl > members.json

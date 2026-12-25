@@ -1,6 +1,6 @@
 # What a token's value may hold
 
-*Pinned to `@toghen/lib` 0.4.1 and `@toghen/figma` 0.3.1. Read this when a value is refused or skipped, and before writing `calc()`, `color-mix()`, a duration or an easing. `<package>/<file>` is a file of Toghen's repositories, at the address the skill gives.*
+*Pinned to `@toghen/lib` 0.4.2 and `@toghen/figma` 0.3.2. Read this when a value is refused or skipped, and before writing `calc()`, `color-mix()`, a duration or an easing. `<package>/<file>` is a file of Toghen's repositories, at the address the skill gives.*
 
 Lib stores every value as CSS computes it without an element (`lib/reference.md`, *Token values*, *Reference grammar*):
 

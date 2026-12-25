@@ -1,6 +1,6 @@
 # Commands, flags and exit codes
 
-*Pinned to `@toghen/figma` 0.3.1 and `@toghen/query` and `@toghen/postcss` 0.4.1, checked 25 December 2026 against the usage text both commands print, and on the worked example. The authority is the usage text in `figma/cli/main.ts` and `figma/reference.md` (*The command line: toghen-figma*, *Into FigCraft*, *Headless*, *The lock*).*
+*Pinned to `@toghen/figma` 0.3.2 and `@toghen/query` and `@toghen/postcss` 0.4.2, checked 25 December 2026 against the usage text both commands print, and on the worked example. The authority is the usage text in `figma/cli/main.ts` and `figma/reference.md` (*The command line: toghen-figma*, *Into FigCraft*, *Headless*, *The lock*).*
 
 In this file: [How to call it](#how-to-call-it) · [`toghen-figma`](#toghen-figma) · [`toghen-query`](#toghen-query) · [The CSS build](#the-css-build) · [npm scripts](#npm-scripts-a-full-set) · [A CI job](#a-ci-job)
 
@@ -39,14 +39,14 @@ A `<library>` is the library's name as Figma names it, or, with `--figcraft` or 
 | Argument or flag | Commands | Meaning |
 |---|---|---|
 | `*.json` positionals | variables, sync, check, members | The entry: one resolver document, one token file, or several token files merged in order, the last winning. `components` refuses one |
-| `*.kdl` positionals | components, sync, check, members | `*.component.kdl` and `*.artboard.kdl`. Component files run first, in dependency order (each after the files defining the components it names; ties keep the order given), then artboards. A run refuses files that name each other in a cycle; `check` and `members` do not |
+| `*.kdl` positionals | components, sync, check, members | `*.component.kdl` and `*.artboard.kdl`. Component files run first, in dependency order (each after the files defining the components it names; ties keep the order given), then artboards. A run refuses files that name each other in a cycle; `check` and `members` do not. No command reads a `*.blueprint.kdl`: it is the plugin's |
 | `--resolver <entry.json>` | components | Loads the design system for files that take axes or bindings from the tokens (`tokens=`, `(modifier)`). Syncs nothing |
 | `--name <n>` | all but lock | The collection's name for token files. Default: their common folder. Required when they share none |
 | `--overrides <map.json>` | all but lock | One JSON object: a `$ref` as written → the file to read instead (`lib/reference.md`, *The overrides map*) |
 | `--collection <n>` | variables, sync | The base collection's name. Default: the document's `name`. Keep it the same on every run |
 | `--page <n>` | components, sync | The page sets and artboards live on. It must exist. Default: the current page |
 | `--input <doc>` | components, sync, check, members | The data an artboard reads with `(input)`: a resolver-like document. Refused when no artboard file is given. One per run |
-| `--dry-run` | variables, components, sync; lock in FigCraft | Plans everything, writes nothing. Saves nothing headless |
+| `--dry-run` | variables, components, sync; lock in FigCraft | Plans everything, writes nothing. Saves nothing headless. Exits as the run would, but for what `--prune` lists, so give it the flags of the run after it |
 | `--verbose` | variables, components, sync | Lists every skip of a plan, with no list cut at ten, every style a plan writes, and every patch of a component set with its fields. The line formats: [messages.md](messages.md), *Variables and styles* |
 | `--allow-breaking` | variables, components, sync | Takes the steps that break instances, delete a mode or remove a variable or style. The person's call. A file built by figma 0.2.1 or earlier may need one run with it (`SKILL.md`, *More on breaking steps*) |
 | `--overwrite-drift` | variables, components, sync | Writes the source over every hand edit. All or nothing. The person's call |
@@ -63,31 +63,34 @@ Every real run stamps on each set and artboard the fingerprint of what it wrote.
 
 - It trusts the fingerprint: a hand edit in a skipped set or artboard is not looked for, so keep a run without it for that.
 - A new Toghen version reads everything once: run one real run after upgrading.
-- In FigCraft a dry run with it reads a frame's insides only where it compares it.
+- In FigCraft a dry run with it reads an artboard's insides only where it compares it, so it does not see a set a person put in one: the note and `--prune` leave it out.
 
 #### Removing what has no source
 
 `--prune` says that the files given are the whole system for the file the run writes. Give it every file, or it takes the ones left out for gone.
 
 - `components` and `sync` list each set and artboard Toghen made there that no file declares; `variables` and `sync` each variable and style whose token is gone. Each is a `breaking:` line.
-- A dry run that lists any exits 1. A real run stops unless `--allow-breaking` is given too, and with it removes them at its end, the variables and styles only when no step failed.
+- A dry run that lists any exits 1, with `--allow-breaking` too. A real run stops unless `--allow-breaking` is given too, and with it removes them at its end, the variables and styles only when no step failed.
 - An empty page or collection stays.
-- With `--library` it cleans the library, whose variables other files may use.
+- Without `--prune`, `components` and `sync` print one `note:` that counts the sets and artboards no file of the run declares, and names ten at most. It changes no exit code. A run on some of the files names the others' too.
+- A set does not say which token document it was built from. Where two systems are built into one file, a run of either names the other's sets, and `--prune` lists them: do not prune there.
+- With `--library` it cleans the library, whose sets, variables and styles other files may use.
 
 ### Exit codes
 
 | Command | 0 | 1 |
 |---|---|---|
-| `variables`, `components`, `sync` | Every step succeeded (a dry run with breaking steps listed included, but for `--prune`) | Anything failed, as listed below |
+| `variables`, `components`, `sync` | Every step succeeded; in a dry run, would succeed, and `--prune` listed nothing | Anything failed, as listed below |
 | `check`, `members` | No file has an error (warnings do not count) | A file has an error or cannot be read |
-| `lock` | Figma: keys copied. FigCraft: enabled, accepted and the lock written, or, in a dry run, what waits said | The library's file does not exist (a dry run too), the plugins or FigCraft did not answer, or the lock was not written |
+| `lock` | Figma: keys copied. FigCraft: enabled, accepted and the lock written, or, in a dry run, what waits said | The library's file does not exist, or the target has it enabled and FigCraft cannot read it (a dry run too, for both), the plugins or FigCraft did not answer, or the lock was not written |
 
 What makes `variables`, `components` and `sync` exit 1:
 
 - before anything is read: a wrong argument; a `--figcraft-file`, or a `--library` the run builds, whose folder does not exist; a `--use` file that does not exist;
 - before anything is written: a file that cannot be read, an error of the check, component files that name each other in a cycle, a plan that stopped, a breaking step among the variables, a stray or a set with no source, without `--allow-breaking`;
 - on the way: a write that Figma or FigCraft refused, a component not built (its own breaking step refused, among the reasons), the plugin gone, a headless request not answered in time;
-- at the end: a headless save that failed; a dry run with `--prune` that listed anything with no source.
+- at the end: a headless save that failed;
+- in a dry run, what would stop the run after it: a `breaking:` line without `--allow-breaking`, a file whose plan the run refuses, with any flag, and anything `--prune` lists, with `--allow-breaking` too.
 
 ### Environment
 
@@ -117,6 +120,7 @@ Useful queries in a pipeline (`query/guide.md`):
 | `check` | What is wrong in the whole document, in nine lists ([below](#what-check-lists)) |
 | `system` | Modifiers, contexts, defaults, modes built; with a map, its hash and unused keys |
 | `value <path> across` | One row per mode, with the core's error on a row it throws for |
+| `value <path> how` | The token's chain: for each modifier that has a say in it, a value for each context, or `read from <path>`, the next place to look |
 | `parts <group> axes` | The axes a component's parts give it, the ones a component file takes |
 | `applies <component> state=hover` | Which token supplies each key under a selection. Separate two pairs by a space: `state=hover tone=quiet`. A pair joined by a comma, or naming an axis or part there is not, is an `error: …`, exit 1 |
 | `css <path>` | A token's custom property name, with or without the collection: `css surface.page` and `css mini.surface.page` both answer `--surface-page`. A path that names no token, or a group, is an `error: …`, exit 1 |
@@ -142,7 +146,7 @@ Each list reads `(none)` on its header's line when clean. With entries, the head
 | `changing-types:` | Tokens whose type is not one in every mode. CSS can write one if it can write each of its types, which a gradient is not; Figma and FigCraft get no variable for it | `fill: color in day/loose, day/tight; gradient in night/loose` | 0 |
 | `collisions:` | Tokens that two sources of one set, or of one context, both give, the last winning; `(redundant)` where the values are equal | `legacy.old in set base: a.tokens.json, b.tokens.json` | 0 |
 
-Only the modes that were built are looked at, but for `holes`, which are found over every combination. With the default build a fault that shows only where two contexts meet can pass: `--build product check` reads every combination.
+Only the modes that were built are looked at, but for `holes`, which are found over every combination. With the default build a fault that shows only where two contexts meet can pass. Where the document has two modifiers or more, a last line says so, and changes no exit code: `not-looked-at: references, values and types where two contexts other than the defaults meet; --build product looks there`. `--build product check` reads every combination and prints no such line.
 
 ### Exit codes of `toghen-query`
 
@@ -239,6 +243,8 @@ With npm it is `npm run figma:sync -- --allow-breaking`. pnpm hands a `--` on to
 
 Figma cannot run in CI. FigCraft files can.
 
+An agent that does this work unattended needs a permission of its own: nobody is there to answer, so what neither this skill nor the project's settings allow is denied. Give it a rule for each script it is to run, whole and with no `*`, in the project's settings or on the command line (`--allowedTools "Bash(pnpm figcraft:file)"`). Leave out `--allow-breaking` and `--overwrite-drift`: they stay a person's.
+
 ```yaml
 env:
   FIGCRAFT_NO_SYSTEM_FONTS: 1        # the same fonts on every machine
@@ -257,5 +263,5 @@ What fails, and what passes:
 
 - **`tokens:check`** fails when one of the first six lists of `toghen-query check` has entries, and passes with the three notes ([What `check` lists](#what-check-lists)).
 - **To fail on a note too,** such as collisions, read the output of `tokens:check`: a clean list reads `collisions: (none)`, one with entries is a bare `collisions:` with them beneath (`pnpm --silent tokens:check > query.txt && ! grep -qE '^collisions:\s*$' query.txt`).
-- **`figcraft:file:check`** fails too after a token is deleted, until a person runs `pnpm figcraft:file --prune --allow-breaking`.
+- **`figcraft:file:check`** fails on a breaking step, as the build after it would, and after a token is deleted, until a person runs `pnpm figcraft:file --prune --allow-breaking`.
 - A first-ever `figcraft:file:check` may hold the artboard: the chip its component file would create counts as present (`SKILL.md`, *Dry run first*).

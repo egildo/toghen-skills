@@ -2,12 +2,12 @@
 name: pipeline
 description: Use when design tokens (DTCG files, a resolver document) and component or artboard files (.component.kdl, .artboard.kdl) must become CSS, Figma variables, styles and component sets, or a FigCraft file, with toghen-figma, toghen-query or @toghen/postcss; when one of their messages, a failed check, or a drift or breaking line must be understood; or when writing the npm scripts and the CI job for it. Covers the order of a run, dry runs, pairing with the Figma plugin, headless FigCraft runs, libraries, and what only a person may decide. Load this first; then toghen:figcraft for what a run leaves in a FigCraft file, toghen:figma for what Figma allows.
 license: MIT
-compatibility: "Documents Toghen @toghen/figma 0.3.1 (lib, postcss and query 0.4.1) and FigCraft 0.21.0, checked 25 December 2026"
+compatibility: "Documents Toghen @toghen/figma 0.3.2 (lib, postcss and query 0.4.2) and FigCraft 0.21.0, checked 25 December 2026"
 metadata:
   documents: "toghen"
-  version: "0.3.1"
+  version: "0.3.2"
   checked: "2026-12-25"
-allowed-tools: Bash Read Grep Glob
+allowed-tools: Bash(pnpm toghen-query *) Bash(pnpm toghen-figma check *) Bash(pnpm toghen-figma members *) Bash(pnpm toghen-figma --help) Read Grep Glob
 ---
 
 # Toghen pipeline: from a repository to CSS, Figma and FigCraft
@@ -16,13 +16,13 @@ allowed-tools: Bash Read Grep Glob
 
 | What | Version | Source |
 |---|---|---|
-| `@toghen/figma` (the `toghen-figma` command and the Figma plugin) | 0.3.1 | `figma/package.json`; npm |
-| `@toghen/lib`, `@toghen/postcss`, `@toghen/query` (`toghen-query`) | 0.4.1 | each package's `package.json`; npm |
+| `@toghen/figma` (the `toghen-figma` command and the Figma plugin) | 0.3.2 | `figma/package.json`; npm |
+| `@toghen/lib`, `@toghen/postcss`, `@toghen/query` (`toghen-query`) | 0.4.2 | each package's `package.json`; npm |
 | FigCraft app and `figcraft-cli` | 0.21.0, measured on 0.20.0 too, which **cannot open a file that holds an easing** (*FigCraft, headless*, below). A headless run needs `figcraft-cli` 0.19.0 or later | FigCraft's `docs/` at tag `v0.21.0`; `figma/decisions.md` |
 | Figma | the desktop app only; the browser app is not measured | `figma/decisions.md` (*Open questions › The command line*) |
-| Checked | 25 December 2026, headless, on the builds of these versions before their release. Figma and the FigCraft app were not run | the skills repository's [decisions.md](https://codeberg.org/Toghen/skills/src/branch/main/decisions.md) |
+| Checked | 25 December 2026, headless, on builds before the release: the whole on 0.3.1, what 0.3.2 changed by itself. Figma and the FigCraft app were not run | the skills repository's [decisions.md](https://codeberg.org/Toghen/skills/src/branch/main/decisions.md) |
 
-If the installed Toghen is newer, read `pnpm toghen-figma --help` (the usage text in `figma/cli/main.ts`) and the guide before trusting a flag here.
+If the installed Toghen is newer, read `pnpm toghen-figma --help` and the guide before trusting a flag here.
 
 Detail, read when its case comes up:
 
@@ -43,6 +43,7 @@ In this file: [Rules for every run](#rules-for-every-run) · [What the pipeline 
 
 - **Every write run has a dry run before it,** with the same arguments plus `--dry-run`. There is no rollback.
 - **`--allow-breaking` and `--overwrite-drift` are the person's decision, never the agent's.** The first takes steps that break instances or delete variables, the second throws away hand edits.
+- **Every command that can write asks the person first, unless their settings allow it, and that is meant.** Only `pnpm toghen-query` and `pnpm toghen-figma check`, `members` and `--help` run unasked, in the turn that loads this skill: a dry run, an `npx` form and a `>` into a file ask too. A CI job or an unattended agent needs a permission of its own ([commands.md](commands.md), *A CI job*).
 
 The ten mistakes an agent makes most:
 
@@ -73,7 +74,7 @@ The ten mistakes an agent makes most:
    - `toghen-query check` passes with collisions listed.
    - `check` cannot see the Figma file.
    - A failed component does not stop the others.
-   - A dry run exits 0 with breaking steps listed, but for what `--prune` lists.
+   - A dry run exits 1 where the real run would stop: a `breaking:` step without `--allow-breaking`, or a file the run refuses.
 10. **Expecting FigCraft to match Figma.**
     - Figma keys, preferred values by `key=` and `textTruncation` are refused there, and so is what FigCraft never settles on, such as a size of three decimals. `check` passes all of these.
     - A `--library` run publishes and accepts where Figma needs a person.
@@ -92,7 +93,7 @@ Close behind:
 
 ## What the pipeline is
 
-One token source. Many targets. Every target reads the same `load()` from `@toghen/lib`, so none redefines a token.
+Every target reads the same `load()` from `@toghen/lib`, so none redefines a token.
 
 A **component** is a group of tokens. A **part** is a state or a variant of it that changes some of them. A **modifier**, such as theme, is chosen for a whole page or area, and its values are its **contexts**. In Figma and FigCraft a modifier becomes a collection with a mode for each context. The parts of an axis, such as `state`, **fold**: they become the modes of one variable, unless the component file says `layout=parts`. The model is `lib/model.md`.
 
@@ -105,7 +106,7 @@ docs/*.artboard.kdl ────────┤                 ├─ FigCraft 
 --input data.json ──────────┘                 └─ checks          toghen-figma check / members, toghen-query (no target)
 ```
 
-The formats are documented once, in Toghen. Read them there: `<package>/<file>` is `https://codeberg.org/Toghen/<package>/src/tag/v<version>/<file>`, with the version you have installed (figma and ui 0.3.1; lib, postcss and query 0.4.1 here). Of these files, npm brings only figma's guide, reference and component files, in `node_modules/@toghen/figma/`.
+The formats are documented once, in Toghen. Read them there: `<package>/<file>` is `https://codeberg.org/Toghen/<package>/src/tag/v<version>/<file>`, with the version you have installed (figma and ui 0.3.2; lib, postcss and query 0.4.2 here). Of these files, npm brings only figma's guide, reference and component files, in `node_modules/@toghen/figma/`.
 
 - Tokens, resolver, parts, vocabulary: `lib/model.md`, `lib/guide.md`, `lib/reference.md` (*load*).
 - Component and artboard files: `figma/component-files.md`.
@@ -153,7 +154,7 @@ Why:
 
 - **Variables before styles.** A text style binds its size or font to variables. Without them, the style takes plain values.
 - **Styles before components.** A component finds its text and effect styles by name, and its tokens by variable name (`space.sm` is the variable `space/sm`). A name found nowhere, or twice, stops the run before it writes.
-- **The check before the variables.** The check tells the variable sync which components use `layout=parts`. A run that skips the check folds every component. A `layout=parts` file then fails with `names no variable`. **Use `sync`. Do not split it into `variables` then `components` when any file uses `layout=parts`.**
+- **The check before the variables.** The check tells the variable sync which components use `layout=parts`. A run that skips the check folds every component. A `layout=parts` file then fails with `names no variable`. Hence `sync`.
 - **Components before artboards.** An artboard places instances of components. An artboard's `INSTANCE` takes its size (`width`, `height`, the four limits, `layoutSizingHorizontal`, `layoutSizingVertical`), written after its properties and again after a variant switch, which resizes an instance. Measured in FigCraft; written the same way in Figma, not measured there.
 - **Library before target.** A target file can only use a library's keys once the library is published and its update accepted: in Figma by a person, in FigCraft by the `--library` run.
 
@@ -170,7 +171,7 @@ Why:
 
 ### Checks, no target
 
-Run these at every step of a change. They need no app.
+Run these at every step of a change.
 
 ```sh
 pnpm toghen-query --doc tokens/mini.resolver.json check
@@ -179,7 +180,7 @@ pnpm toghen-figma members tokens/mini.resolver.json components/*.component.kdl >
 node scripts/build-css.mjs     # @toghen/postcss with onUnresolved: 'throw'
 ```
 
-- `check` prints `<file>:<line>:<column> <message>` per problem, then `N files read: no errors`. It cannot see a Figma file: whether a variable exists, or exists twice, is the dry run's to say. It checks for no one target, so what only one of the two refuses passes it: `maxLines` without `textTruncation=ENDING` in Figma, a size of three decimals in FigCraft.
+- `check` prints `<file>:<line>:<column> <message>` per problem, then `N files read: no errors`. It cannot see a Figma file: whether a variable exists, or exists twice, is the dry run's to say. What only one target refuses passes it: `maxLines` without `textTruncation=ENDING` in Figma, a size of three decimals in FigCraft.
 - It also refuses, each with the fix in its sentence:
   - a folded part's name, such as `{chip.hover.backgroundColor}`, and says which to use: `name {chip.backgroundColor}; the member pins the mode`;
   - `#null` on a `width` or `height` (a size cannot be cleared; write `HUG` or `FILL`). The four limits keep `#null`;
@@ -190,10 +191,10 @@ node scripts/build-css.mjs     # @toghen/postcss with onUnresolved: 'throw'
   - a `(literal)` size outside its own `(literal)` limits, or a minimum over its maximum;
   - a frame that hugs an axis every child in its flow fills, which has nothing to size it by;
   - `FILL` in a parent with no layout or beside `layoutPositioning=ABSOLUTE`, and `HUG`, a gap, a padding or an alignment on a frame with no `layoutMode` of its own (a padding that comes from `tokens=` is skipped into the notes);
-  - a token whose variable is of another type than the field: `token {motion.fast} is a TIMING variable, but a dimension or opacity needs a FLOAT one`;
+  - a token of another type or purpose than the field takes: `token {elevation.low} is a shadow, and "fills" takes a color or a gradient`, or one that is no opacity on `opacity`;
   - a token or an effect style the sync cannot write, with the plan's reason: a colour that is `currentColor` or computed from a token that is, a number written as text (`50%`), a gradient or a shadow that holds `currentColor`, a type with no variable (`transition`).
-- `members` prints each file's component, members and problems as JSON, the members a build would make. Use it to draw members somewhere Toghen does not.
-- `toghen-query … check` prints nine lists, each `(none)` when clean. It exits 1 when one of the six that name a fault has entries. `mismatched-types`, `changing-types` and `collisions` are notes, and pass. What each list means: [commands.md](commands.md), *What `check` lists*.
+- `members` prints each file's component, members and problems as JSON, to draw members somewhere Toghen does not.
+- `toghen-query … check` prints nine lists, each `(none)` when clean. It exits 1 when one of the six that name a fault has entries. `mismatched-types`, `changing-types` and `collisions` are notes, and pass. A last line, `not-looked-at:`, names what the default build leaves out; `--build product` reads that too. What each list means: [commands.md](commands.md), *What `check` lists*.
 - After the CSS build, search the output for `[object Object]` and an unresolved `t(` or `toghen(`. There should be none.
 
 ### Figma, paired
@@ -203,7 +204,7 @@ pnpm toghen-figma sync tokens/mini.resolver.json components/*.component.kdl --pa
 pnpm toghen-figma sync tokens/mini.resolver.json components/*.component.kdl --page Components
 ```
 
-The first run needs a person to pair. See *Pairing without blocking*.
+The first run needs a person: *Pairing without blocking*.
 
 ### FigCraft, live
 
@@ -241,7 +242,7 @@ pnpm toghen-figma sync tokens/mini.resolver.json components/*.component.kdl --fi
 - Fonts are the machine's. `FIGCRAFT_NO_SYSTEM_FONTS=1` gives every machine FigCraft's own fonts only. It also narrows what `text.fonts` lists, which the style plan reads: a text style in a system font then falls back to a later family in its stack, or is skipped.
 - Commit the saved file, or keep it as the job's artifact (`figma/guide.md`, *A FigCraft file with no app: continuous integration*).
 
-**What FigCraft refuses,** live or headless, though `check` passes it: what it has no match for, and what it never settles on, so that every run would write it again. A run, dry or real, leaves out each component that says one, with a line for each fault, goes on to the next file, and exits 1. The list is in `toghen:figcraft`, *Built and refused*; the lines are in [messages.md](messages.md), *What FigCraft refuses*.
+**What FigCraft refuses,** live or headless, though `check` passes it: what it has no match for, and what it never settles on, so that every run would write it again. A run, dry or real, leaves out each such component, with a line for each fault, goes on, and exits 1. The list is in `toghen:figcraft`, *Built and refused*; the lines are in [messages.md](messages.md), *What FigCraft refuses*.
 
 ---
 
@@ -249,29 +250,29 @@ pnpm toghen-figma sync tokens/mini.resolver.json components/*.component.kdl --fi
 
 Every file is checked before the first write, and each component again before it is written. A component refused then is left out, after the variables and styles are in. If Figma refuses a write in the middle, what was written stays, and the next run completes it.
 
-Read the dry run's output in this order:
+Read its output in this order:
 
-1. **Problems** (on standard error, `<file>:<line>:<column> …`). Fix them first.
-2. **`breaking:` lines.** Steps that would break instances, delete a mode or remove a variable or a style. They are the person's call (*Drift*, below).
+1. **Problems** (`<file>:<line>:<column> …`). Fix them first.
+2. **`breaking:` lines.** Steps that would break instances, delete a mode or remove a variable or a style. They are the person's call (*Drift*, below). The dry run exits 1 for them, unless it is given `--allow-breaking`.
 3. **`drifted:` lines** for variables and styles, and **`left:` lines** for components (`"<field>" was changed in Figma since Toghen wrote it`). These are hand edits, kept unless the person decides otherwise.
 
    A `left:` line also reports what is no edit, such as a key of a `tokens` group that a layer has no field for (`"color" has no field on this layer in Figma, skipped`).
 4. **`warning:` and `skipped:` lines.** Font fallbacks, values Figma cannot hold, a computed value that two modifiers change, the mode limit, a style given its name back, variables another document wrote.
    - **`N variables here were written by the document "<other>"`** means two documents share names in one file, and each run takes them back: stop and ask the person.
-   - A `warning:` under a component can be what stops its real run, such as a set of that name Toghen did not make; the dry run still exits 0.
+   - A `warning:` under a component can be what stops its real run, such as a set of that name Toghen did not make. The dry run then ends with `A run does not build <name>: its warnings say why.` and exits 1, whatever flag it is given.
    - Skips are grouped by cause, ten rows each. `--verbose` lists all of them, and what each patch writes.
 5. **`pending:` lines.** Names a dry run counts as present because an earlier step would create them: variables, styles, modes, and the sets a component file earlier in the run would build or change. They are expected in a dry run.
 6. **The counts.** `Variable plan: 3 creates · 0 updates · 239 skips (180 unchanged · 40 cannot be written · 19 unsupported type)`, most frequent cause first, then `modes`, `renames`, `scopes`, `warnings` and `breaking` when not zero; the same for `Style plan:`.
    - `<Component> (dry run): N steps · c would create · u would update · d would delete` counts the members a real run would make, write to and delete, then `· b breaking` and `· n drifted` when not zero, the fields kept as hand edits.
    - An artboard's dry run counts layers in the same words, and lists them.
    - A second run with nothing changed plans nothing: `0 would update`, in FigCraft too.
-7. **With `--prune`, what has no source.** The dry run exits 1 for any.
+7. **With `--prune`, what has no source.** The dry run exits 1 for any, with `--allow-breaking` too.
    - `breaking: the set … has no source`: a set or artboard no file of the run declares.
    - `breaking: "space/gone" in "Kit" has no token any more; …`: a variable, or a style, whose token is gone (`sync` and `variables` only).
 
-   If a file was only left out of this run, add it back; if it was deleted, removing it is the person's call (`--allow-breaking`). Without `--prune` a `note: N variables are left over: …` says that there are some.
+   If a file was only left out of this run, add it back; if it was deleted, removing it is the person's call (`--allow-breaking`). Without `--prune` a `note:` counts them: `N variables are left over: …`, `N sets are declared by no file of this run: …`.
 
-Two dry runs serve two purposes. Without flags it reads and compares everything, and finds hand edits. With `--skip-unchanged`, after one real run has stamped the fingerprints, it leaves alone each set and artboard whose inputs have not changed, and answers in seconds on a large file; it does not look for hand edits there.
+With `--skip-unchanged`, after one real run, a dry run leaves alone each set and artboard whose inputs have not changed: it answers in seconds on a large file, and does not look for hand edits there.
 
 What a dry run proves, and what it does not:
 
@@ -280,7 +281,8 @@ What a dry run proves, and what it does not:
 | Every file reads and checks, and every name resolves or is pending, a set a file earlier in the run builds included | That a published key imports (a dry run imports nothing) |
 | The variable and style plans, drift, breaking steps, the mode limit | The properties and slots set on instances of a set the same run would create or change: they are checked on the run that builds it |
 | Which font each text style would take on this machine | That Figma accepts every write |
-| FigCraft's refusals | The look. Compare by eye or by screenshot |
+| FigCraft's refusals | What a `--use` library the file has not enabled yet would stop |
+| The exit code of the real run with the same flags, but for `--prune` and this column | The look. Compare by eye |
 
 **A first build is one run.** Component files run in dependency order, and a first-ever dry run counts each set a file earlier in the run would create as present. An instance of it, or of a set such a file would change, is checked by name, and the dry run says once per component: `pending: … the properties and slots of instances of "<name>" are checked when it is built`. A name nothing would create still stops the dry run.
 
@@ -302,7 +304,6 @@ A Figma run waits for the plugin **with no time limit**. Never run it in the for
 What to know:
 
 - The pairing lasts until the plugin closes. Later runs find the plugin by themselves, with no code. Closing, rebuilding or reopening the plugin ends it.
-- The command's hint names the same place: the Source card at the foot of the Load pane.
 - With `--library`, the command prints two codes, one for the library file and one for the target file. Each goes into the plugin in its own file.
 - **Only one run at a time.** A second run while one waits fails: `port 3055 is taken: …`.
 - Ask the person not to press buttons in the plugin during a run. The command takes the first answer of the type it expects, and a click can produce one.
@@ -335,11 +336,11 @@ Toghen stamps everything it writes, and a second run writes only the difference.
   - A style and a description get a `warning:`; a variable is only counted in the plan (`· 1 renames`), with `--verbose` too.
   - FigCraft 0.20.0 does not report a set's description, so there it is written with no word.
 
-**Both flags are the person's decision, never the agent's.** Run the dry run, then show the person the `breaking:` and `drifted:`/`left:` lines and ask:
+**Both flags are the person's decision, never the agent's.** Show the person the dry run's `breaking:` and `drifted:`/`left:` lines and ask:
 
 > The dry run lists 2 breaking steps (the member "state=pressed" is gone…) and 1 hand edit ("paddingTop" in "Chip/state=rest"). Take the breaking steps with `--allow-breaking`? Keep the hand edit, or write over it with `--overwrite-drift`?
 
-Never add either flag to make a run pass. Never put either in a default npm script.
+Never put either in a default npm script.
 
 ### More on breaking steps
 
@@ -347,7 +348,7 @@ Never add either flag to make a run pass. Never put either in a default npm scri
 
 **Instances of a removed member.** The run swaps the instances of the artboards it is given, once their file names a value that exists (`swap <layer>`). Every other instance keeps pointing at the removed member, in this file and in each that uses the library. Someone must swap them.
 
-**A renamed component is a new set.** Change the name on a file's `component` line and the run builds a new set beside the old one, with no `breaking:` line and no word about the old one. The component files and artboards of the run swap to the new set once they name it; every other instance stays on the old one. A dry run with `--prune`, given every file of the system, lists the old set; removing it is the person's call.
+**A renamed component is a new set.** Change the name on a file's `component` line and the run builds a new set beside the old one. The run's files swap to it once they name it; every other instance stays on the old one. No `breaking:` line: a `note:` names the old set, a deleted file's, and what a partial run left out. Removing it (`--prune`, every file) is the person's call.
 
 **A file built by figma 0.2.1 or earlier needs one run with `--allow-breaking`** when a token computed over what one modifier changes moves to that modifier's collection: `breaking: "bg/mixed" moves from "Kit" to "theme"; the old variable is removed.` The same run binds Toghen's component fields to the new variable, and the next plans nothing. A layer a person bound to the old one loses the link.
 
@@ -363,15 +364,15 @@ Two documents of one name count as one, so `--prune` with either lists the other
 
 ## Exit codes, and how to read them
 
-- **0** when every step succeeded, **1** when anything failed. A dry run that lists breaking steps still exits 0, except with `--prune`. `toghen-query` exits **2** when it was given no document, or one it cannot read. The tables: [commands.md](commands.md), *Exit codes* and *toghen-query*.
-- **A failed component does not stop the others.** Look for `<file>: was not built:` or `was not planned:` lines, even when later components succeed.
-- Problems go to standard error. Plans and reports go to standard output. Read both.
+- **0** when every step succeeded, **1** when anything failed. A dry run exits as the real run would, but for what `--prune` lists. `toghen-query` exits **2** when it was given no document, or one it cannot read. The tables: [commands.md](commands.md), *Exit codes* and *toghen-query*.
+- **A failed component does not stop the others.** Look for `<file>: was not built:` or `was not planned:` lines.
+- Read standard error, where problems go, and standard output.
 
 ---
 
 ## What needs a person
 
-Hand each over in one short message that says what to do, where, and why the run waits.
+Hand each over in one message: what to do, where, and why the run waits.
 
 - **Figma:** opening the desktop app, the file and the plugin; importing the plugin; typing the pairing code once per plugin session; not touching the plugin during a run.
 - **Pages and files:** `--page` must name a page that exists (`no page named "Docs" in this file`). Toghen creates no page or file in Figma. FigCraft can (`page.add`, `file.new`), outside Toghen.
@@ -384,16 +385,12 @@ Hand each over in one short message that says what to do, where, and why the run
 - **Fonts:** installing every face the typography tokens name where Figma runs.
 - **Export to DTCG:** the plugin's Sync pane, Export; a person downloads it. It writes the loaded document at one combination of contexts, with the file's stamps if `$extensions` is ticked. It reads nothing back from Figma, so the repository already holds everything in it but the stamps. There is no command (`figma/specs.md`, *Not in this design*).
 
-No Figma step runs without the desktop app and a person. A FigCraft file can be built with no app: `--figcraft-file`.
-
 ---
 
 ## Known limits, and what to do today
 
 | Limit | Workaround |
 |---|---|
-| `layout=parts` is learned only from the check inside a run | Use `sync`, not `variables` then `components` |
-| A dry run checks instances of a set the same run creates or changes by name only | Read the real run's report; a wrong property stops that build with its own message |
 | Figma: a `--use` library collection's mode in `modes` is refused until measured | Pin it in FigCraft, or use a local collection |
 | Figma: an instance's size after a variant switch, and a bound size beside `HUG`, are not measured (`check` refuses the second) | Look at the result in the desktop app |
 | A value computed over tokens that contexts of **two modifiers or more** change keeps the default's value in Figma and FigCraft | *A value that two modifiers change*, below |
