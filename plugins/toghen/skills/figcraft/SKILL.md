@@ -1,6 +1,6 @@
 ---
 name: figcraft
-description: Use when Toghen writes into FigCraft, the open-source Rust design app with Figma's model (github storytold/figcraft) — `toghen-figma variables | components | sync | lock` with `--figcraft <port>` or `--figcraft-file <path.figcraft>` — or when reading what such a run left behind: its messages, the `-toghen` divider, `toghen.stamp` layer data, drift, the lock, and what Toghen builds in FigCraft and refuses by name. Covers the pinned file, write-then-bind as Toghen meets it, headless runs in CI, FigCraft libraries (`--library <file.figcraft>`, `lock`, `--use`, keys, preferred values by name, a library collection's mode in `modes`), instance sizes on an artboard, and the few driving essentials a reader needs. For driving FigCraft itself, use `artcraft:figcraft`. Not the Figma plugin of the same name.
+description: Use when Toghen writes into FigCraft, the open-source Rust design app with Figma's model (github storytold/figcraft) — `toghen-figma variables | components | sync | lock` with `--figcraft <port>` or `--figcraft-file <path.figcraft>` — or when reading what such a run left behind (its messages, the `-toghen` divider, `toghen.stamp` layer data, drift, the lock, and what Toghen builds in FigCraft and refuses by name). Covers the pinned file, write-then-bind as Toghen meets it, headless runs in CI, FigCraft libraries (`--library <file.figcraft>`, `lock`, `--use`, keys, preferred values by name, a library collection's mode in `modes`), instance sizes on an artboard, and the few driving essentials a reader needs. For driving FigCraft itself, use `artcraft:figcraft`. Not the Figma plugin of the same name.
 license: MIT
 compatibility: Documents FigCraft 0.21.0 (app and figcraft-cli), docs tag v0.21.0, through Toghen @toghen/figma 0.3.1; checked 25 December 2026 with the build of figma 0.3.1 before its release, headless against figcraft-cli 0.21.0 and 0.20.0; one live run into the 0.21.0 app, on 23 December with the build that became figma 0.2.0
 metadata:
@@ -229,7 +229,7 @@ FigCraft unhooks a variable when another plain value is written to the bound fie
   - more than two decimals on `width`, `height`, `x`, `y`, `rotation`, `lineHeight` or `letterSpacing`, in a token written there as its value too, such as a unitless line height of 1.33333;
   - `rotation=-180`: write 180;
   - a turned layer that fills one axis and has a `(literal)` size on the other;
-  - a layer that fills the axis its frame hugs, beside another;
+  - a layer that fills the axis its frame hugs, beside another, along the flow or in a grid;
   - `maxLines` beside `maxHeight`.
 
 **A layout the file drops.** Where a frame or a slot has a layout and its file no longer gives a `layoutMode`, that file is not built, `--overwrite-drift` or not, in Figma as here: write `layoutMode=NONE`, or the layout back. **A dry run only warns of it, and exits 0:** `warning: member "Lay", layer "Lay": the file no longer gives it a layoutMode, and its layout, HORIZONTAL, would stay; …`.

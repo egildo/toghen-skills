@@ -123,6 +123,8 @@ The formats are documented once, in Toghen. Read them there: `<package>/<file>` 
    ```
    A command then runs as `pnpm toghen-figma …` or `pnpm toghen-query …` (with npm, `npx toghen-figma …`), and by its bare name only inside a package.json script. Neither is on the shell's `PATH`.
 
+   With pnpm 11 or later this ends with `ERR_PNPM_IGNORED_BUILDS` for `esbuild` and exit code 1, though everything is installed. Write `allowBuilds:` with `esbuild: false` under it in the project's `pnpm-workspace.yaml`.
+
    `@toghen/figma` brings the `toghen-figma` command and the built plugin. `@toghen/postcss` takes `@toghen/lib` as a peer: keep one copy of it.
 3. **For Figma:** in the desktop app, Plugins → Development → Import plugin from manifest… → `node_modules/@toghen/figma/dist/manifest.json`. **The plugin and the command must come from the same installed version.** Nothing checks that they match.
 4. **For FigCraft headless:** `figcraft-cli`, the same version as the app that opens the file (this skill pins 0.21.0; Toghen refuses one older than 0.19.0, and one older than 0.21.0 gets no easings). Put it on `PATH`, or name it with `FIGCRAFT_CLI=/path/to/figcraft-cli`.
@@ -344,6 +346,8 @@ Never add either flag to make a run pass. Never put either in a default npm scri
 **Without `--allow-breaking`,** a breaking step among the variables, a stray, or a set `--prune` lists stops a real run before it writes. One in a component file leaves that file's set as it was, and the run goes on to the next file and exits 1; headless, nothing is saved.
 
 **Instances of a removed member.** The run swaps the instances of the artboards it is given, once their file names a value that exists (`swap <layer>`). Every other instance keeps pointing at the removed member, in this file and in each that uses the library. Someone must swap them.
+
+**A renamed component is a new set.** Change the name on a file's `component` line and the run builds a new set beside the old one, with no `breaking:` line and no word about the old one. The component files and artboards of the run swap to the new set once they name it; every other instance stays on the old one. A dry run with `--prune`, given every file of the system, lists the old set; removing it is the person's call.
 
 **A file built by figma 0.2.1 or earlier needs one run with `--allow-breaking`** when a token computed over what one modifier changes moves to that modifier's collection: `breaking: "bg/mixed" moves from "Kit" to "theme"; the old variable is removed.` The same run binds Toghen's component fields to the new variable, and the next plans nothing. A layer a person bound to the old one loses the link.
 
