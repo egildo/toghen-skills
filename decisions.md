@@ -445,3 +445,13 @@ Run on the branch, headless on `figcraft-cli` 0.20.0, and all but the two docume
 ## Released: the plugin is 0.3.2 (25 December 2026)
 
 It documents figma and ui 0.3.2, and lib, postcss and query 0.4.2. The entries of 25 December 2026 above that no earlier release holds are in this version.
+
+## The skills follow the answers of 26 December 2026 (26 December 2026)
+
+The texts that lib and postcss 0.4.3 and figma 0.3.3 made false were found by a reader who had built none of it, checked against the code, and replaced: 43 places in six files. A set now names the token document it was built from, a real removal with token files needs `--name`, a value the target cannot bind takes the modes the file pins, and postcss has four messages that were missing here.
+
+Some of it was run headless, and the rest was read in the code. Figma itself and the running FigCraft app were not run.
+
+## Released: the plugin is 0.3.3 (26 December 2026)
+
+It documents figma 0.3.3, ui 0.3.2, lib and postcss 0.4.3, and query 0.4.2. The entry of 26 December 2026 above is in this version.

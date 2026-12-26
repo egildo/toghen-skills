@@ -2,7 +2,7 @@
 name: figcraft
 description: Use when Toghen writes into FigCraft, the open-source Rust design app with Figma's model (github storytold/figcraft) — `toghen-figma variables | components | sync | lock` with `--figcraft <port>` or `--figcraft-file <path.figcraft>` — or when reading what such a run left behind (its messages, the `-toghen` divider, `toghen.stamp` layer data, drift, the lock, and what Toghen builds in FigCraft and refuses by name). Covers the pinned file, write-then-bind as Toghen meets it, headless runs in CI, FigCraft libraries (`--library <file.figcraft>`, `lock`, `--use`, keys, preferred values by name, a library collection's mode in `modes`), instance sizes on an artboard, and the few driving essentials a reader needs. For driving FigCraft itself, use `artcraft:figcraft`. Not the Figma plugin of the same name.
 license: MIT
-compatibility: Documents FigCraft 0.21.0 (app and figcraft-cli), docs tag v0.21.0, through Toghen @toghen/figma 0.3.2; checked 25 December 2026 with builds of figma 0.3.1 and 0.3.2 before their release, headless against figcraft-cli 0.21.0 and 0.20.0; one live run into the 0.21.0 app, on 23 December with the build that became figma 0.2.0
+compatibility: Documents FigCraft 0.21.0 (app and figcraft-cli), docs tag v0.21.0, through Toghen @toghen/figma 0.3.3; checked 25 and 26 December 2026 with builds of figma 0.3.1, 0.3.2 and 0.3.3 before their release, headless against figcraft-cli 0.21.0 and 0.20.0; one live run into the 0.21.0 app, on 23 December with the build that became figma 0.2.0
 metadata:
   documents: figcraft
   version: "0.21.0"
@@ -17,14 +17,15 @@ allowed-tools: Bash(pnpm toghen-figma check *) Read
 | App | FigCraft 0.21.0 (16 December 2026) | `gh release list -R storytold/figcraft` |
 | Command line | `figcraft-cli` 0.21.0; a headless run needs 0.19.0 or later | the same release |
 | Docs | tag `v0.21.0` | `docs/` in the repository at the tag, never `main`; `figcraft-cli commands --json` prints the command list |
-| Toghen | `@toghen/figma` 0.3.2; what a file built by an older one still shows is in [toghen-target.md](toghen-target.md), *A file an older Toghen built* | `figma/specs.md`, *FigCraft*; `figma/reference.md`, *Into FigCraft*, *Headless*, *Libraries in FigCraft*, *The lock* |
-| Checked | 25 December 2026, headless against `figcraft-cli` 0.21.0 and 0.20.0; what ran, and what was only read, is below | the skills repository's `decisions.md`, and its earlier entries for what older versions did |
+| Toghen | `@toghen/figma` 0.3.3; what a file built by an older one still shows is in [toghen-target.md](toghen-target.md), *A file an older Toghen built* | `figma/specs.md`, *FigCraft*; `figma/reference.md`, *Into FigCraft*, *Headless*, *Libraries in FigCraft*, *The lock* |
+| Checked | 25 and 26 December 2026, headless against `figcraft-cli` 0.21.0 and 0.20.0; what ran, and what was only read, is below | the skills repository's `decisions.md`, and its earlier entries for what older versions did |
 
 A source written `<package>/<file>` is a file of Toghen's repositories, `https://codeberg.org/Toghen/<package>/src/branch/main/<file>`. The `reference.md` meant here is figma's, which is in the npm package too.
 
 What was run, with synthetic files:
 - **With the build of figma 0.3.1, before its release:** the refusals and what is planned again, on both versions of FigCraft; on 0.21.0 alone, a slot's limits, a library and a `--use` run, and files built by 0.1.22, 0.2.1 and 0.3.0.
 - **With what 0.3.2 changed,** on 0.20.0 alone: the exit codes of a dry run, `lock --dry-run`, the stop beside an enabled library, and a size outside a limit that is a token.
+- **With what 0.3.3 changed,** on both: the token document a set records, the stop for a missing `--name`, and the values written in place in a pinned mode.
 - **With the build of 0.3.0,** on 24 December: syncs, library, `--use` and `lock` runs, each twice. With 0.2.0 and 0.2.1, from npm: the other hand edits and messages. Both versions of FigCraft gave the same results except where a sentence names one.
 - **Live,** one run into the 0.21.0 app, on 23 December, with the build that became 0.2.0. The messages about a tab that moves, the waits and the undo steps were read, not run.
 
@@ -201,8 +202,6 @@ FigCraft unhooks a variable when another plain value is written to the bound fie
   - on the second run alone: a frame that hugs across its flow, whose first layer fills it (`layoutSizingVertical` of the frame);
   - on every run, though `check` and the build pass them. Change the file:
     - a text with `textAutoResize` and a `minWidth` or a `maxWidth`, by how long its words are: `WIDTH_AND_HEIGHT` where the limit sets the width, `HEIGHT` beside `layoutSizingHorizontal=HUG` where the words do;
-    - a minimum over a maximum, where one of the two is a token;
-    - a `(literal)` size outside a limit that is a token, in a pinned mode that gives the token another value: the run reads its default;
     - a `fontSize` below 1;
     - an instance that follows an `INSTANCE_SWAP` property, with a `set` text equal to a component's name.
 
@@ -229,12 +228,13 @@ FigCraft unhooks a variable when another plain value is written to the bound fie
 - the line cap `TRIANGLE_FILLED`, and the text case `SMALL_CAPS_FORCED`;
 - a text or boolean property whose default is a token;
 - what FigCraft would keep as something else, so that every run would write it again. `check` passes these, since nothing says Figma does the same:
-  - more than two decimals on `width`, `height`, `x`, `y`, `rotation`, `lineHeight` or `letterSpacing`, in a token written there as its value too, such as a unitless line height of 1.33333;
+  - more than two decimals on `width`, `height`, `x`, `y`, `rotation`, `lineHeight` or `letterSpacing`, in a token written there as its value too, such as a unitless line height of 1.33333, read in the modes the layer stands in;
   - `rotation=-180`: write 180;
   - a turned layer that fills one axis and has a `(literal)` size on the other;
   - a layer that fills the axis its frame hugs, beside another, along the flow or in a grid;
   - `maxLines` beside `maxHeight`;
-  - a `(literal)` size outside a limit that is a token, `width=(literal)4` under `minWidth="{space.sm}"`, which is 8, on a layer a layout holds. A size that is a token passes.
+  - a `(literal)` size outside a limit that is a token, `width=(literal)4` under `minWidth="{space.sm}"`, which is 8, on a layer a layout holds. A size that is a token passes;
+  - a minimum over its maximum, where one of the two is a token and the other `(literal)`, on any layer. Two tokens pass. A limit that is a token is read in the modes the layer stands in.
 
 **A layout the file drops.** Where a frame or a slot has a layout and its file no longer gives a `layoutMode`, that file is not built, `--overwrite-drift` or not, in Figma as here: write `layoutMode=NONE`, or the layout back. **A dry run says it as a warning, and exits 1:** `warning: member "Lay", layer "Lay": the file no longer gives it a layoutMode, and its layout, HORIZONTAL, would stay; …`.
 
