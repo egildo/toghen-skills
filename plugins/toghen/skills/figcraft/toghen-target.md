@@ -1,4 +1,4 @@
-# Toghen's FigCraft target, at `@toghen/figma` 0.3.2
+# Toghen's FigCraft target, at `@toghen/figma` 0.3.3
 
 SKILL.md says what to do, and what was run to check both files; this file has every message in full, and the reasons. The commands, their order and the CSS and Figma sides are `toghen:pipeline`'s. The authority is Toghen's own `figma/specs.md` (*FigCraft*) and `figma/reference.md` (*Into FigCraft*, *Headless*, *Libraries in FigCraft*, *The lock*).
 
@@ -122,7 +122,7 @@ What a run does not see:
 
 ## What it refuses by name
 
-A component or artboard file that asks for one of these is not built; the run goes on with the others, and exits 1. It says `<file>: was not built: will not build "<component>": nothing was written`, or `was not planned:` in a dry run, then one line for each reason. A line about a layer begins `"<component>" <address>: `; one about a property, `"<component>": `. The last seven rows end with the line of the file, `(line 2)`:
+A component or artboard file that asks for one of these is not built; the run goes on with the others, and exits 1. It says `<file>: was not built: will not build "<component>": nothing was written`, or `was not planned:` in a dry run, then one line for each reason. A line about a layer begins `"<component>" <address>: `; one about a property, `"<component>": `. The last eight rows end with the line of the file, `(line 2)`:
 
 | Refused | The line says | Why |
 |---|---|---|
@@ -133,12 +133,13 @@ A component or artboard file that asks for one of these is not built; the run go
 | the text case `SMALL_CAPS_FORCED` | `the text case SMALL_CAPS_FORCED has no match in FigCraft, whose one small caps is SMALL_CAPS` | no such case |
 | a text or boolean property whose default is a token | `the default of "<property>" is a token, which FigCraft does not bind to a property yet` | |
 | more than two decimals on `width`, `height`, `x`, `y`, `rotation`, `lineHeight` or `letterSpacing` | `width is 10.125, and FigCraft keeps two decimals, so every run would write it again; write width=(literal)10.13` | the other fields keep their decimals |
-| there, a token written as its value | `lineHeight follows {kit.lead}, written as 133.333%, and FigCraft keeps two decimals, so every run would write it again; give the token a value that needs no more` | 1.3333 passes: it is 133.33% |
+| there, a token written as its value | `lineHeight follows {kit.lead}, written as 133.333%, and FigCraft keeps two decimals, so every run would write it again; give the token a value that needs no more` | 1.3333 passes: it is 133.33%. In pinned modes it reads `written as 2.125 in theme=dark` |
 | `rotation=-180` | `rotation is -180, which FigCraft keeps as 180, so every run would write it again; write rotation=180` | |
 | a turned layer that fills one axis, with a `(literal)` size on the other | `it is turned, has layoutSizingHorizontal=FILL and gives its height, which FigCraft changes as the layer fills, so every run would write it again; give it a width in place of FILL, or drop the height or the rotation` | filling moves both sizes. Half a turn, a token for the size, or a hidden layer passes |
 | a layer that fills the axis its frame hugs, beside another, along the flow or in a grid | `it fills the width of "Fil", which hugs it, and FigCraft fixes one of the two, so every run would find it changed; give "Fil" a width in place of HUG, or "In" in place of FILL` | Figma lets the child fill. With no other child, `check` refuses it in both targets |
 | `maxLines` beside `maxHeight` | `it has maxLines and maxHeight, and FigCraft keeps one of the two, so every run would find it changed; drop one` | it keeps the one written last |
-| a `(literal)` size outside a limit that is a token, on a layer its own layout or its parent's holds | `width is 4, under its minWidth {space.sm}, which is 8, and FigCraft keeps the limit, so every run would write it again; write a width of at least 8, or drop one of the two` | the token is read at its default, to two decimals. In a dry run, an instance of a component the same run would make passes |
+| a `(literal)` size outside a limit that is a token, on a layer its own layout or its parent's holds | `width is 4, under its minWidth {space.sm}, which is 8, and FigCraft keeps the limit, so every run would write it again; write a width of at least 8, or drop one of the two` | the token is read in the modes the layer stands in, to two decimals; where a pin changes the value the line says `which is 40 in density=compact`. In a dry run, an instance of a component the same run would make is held only to a token with one value in every mode |
+| a minimum over its maximum, one of the two a token and the other `(literal)`, on any layer | `its minWidth is {space.lg}, which is 40, and its maxWidth is (literal)30, and FigCraft keeps no minimum over a maximum, so every run would find it changed; change one of the two` | FigCraft writes one of them over. Two tokens settle, and pass |
 
 A layout the file drops stops that file in the same way, in Figma too. A dry run says each line as a `warning:`, then `A run does not build Lay: its warnings say why.`, and exits 1:
 - **The file had a `layoutMode` and gives none now:** `member "Lay", layer "Lay": the file no longer gives it a layoutMode, and its layout, HORIZONTAL, would stay; write layoutMode=NONE to turn it off, or layoutMode=HORIZONTAL to keep it`.
@@ -161,7 +162,7 @@ Skipped in the variable plan, with a line: a `transition`; a `cubicBezier` on 0.
 
 ## A file an older Toghen built
 
-What a run of 0.3.2 still shows, or asks for, on a file an earlier version built. What each version changed, and why, is in `figma/decisions.md`, from 25 October 2026 on.
+What a run of 0.3.3 still shows, or asks for, on a file an earlier version built. What each version changed, and why, is in `figma/decisions.md`, from 25 October 2026 on.
 
 | Built by | What shows | What to do |
 |---|---|---|
@@ -175,3 +176,6 @@ What a run of 0.3.2 still shows, or asks for, on a file an earlier version built
 | 0.2.1 or earlier | A value computed over what one modifier changes moves to that modifier's collection: `breaking: "kit/mixed" moves from "kit" to "theme"; the old variable is removed.` The run stops | Read what it lists, then one run with `--allow-breaking`. In a library, the files that use it then need a `--use` run |
 | 0.2.1 or earlier | A slot's limits are written with no word: the set says `0 steps`. References to a folded part, and the bindings of an inherited style, are written once | Nothing |
 | 0.3.0 or earlier | A file that was built is refused, for a size, a rotation or a layout the file drops (*What it refuses by name*, above, and what `check` prints) | Change the file as the line says |
+| 0.3.2 or earlier | A set or artboard names no token document, so any document's `--prune` lists it | Build it once with its document |
+| 0.3.2 or earlier | A value written in place on a layer in a pinned mode (`x`, `y`, a dash pattern, a line height not in pixels and the like) is the one of the defaults. The next run writes it once, with `--skip-unchanged` too | Nothing |
+| 0.3.2 or earlier | A file that was built is refused, for a minimum over a maximum, or for a size outside a limit in a pinned mode | Change the file as the line says |

@@ -1,6 +1,6 @@
 # What a token's value may hold
 
-*Pinned to `@toghen/lib` 0.4.2 and `@toghen/figma` 0.3.2. Read this when a value is refused or skipped, and before writing `calc()`, `color-mix()`, a duration or an easing. `<package>/<file>` is a file of Toghen's repositories, at the address the skill gives.*
+*Pinned to `@toghen/lib` 0.4.3 and `@toghen/figma` 0.3.3. Read this when a value is refused or skipped, and before writing `calc()`, `color-mix()`, a duration or an easing. `<package>/<file>` is a file of Toghen's repositories, at the address the skill gives.*
 
 Lib stores every value as CSS computes it without an element (`lib/reference.md`, *Token values*, *Reference grammar*):
 
@@ -9,7 +9,7 @@ Lib stores every value as CSS computes it without an element (`lib/reference.md`
 - **Refused with a sentence**, naming the token and the reason:
   - what needs the element: `currentColor` inside a mix, `var()`, relative colour syntax, `light-dark()`, `em` outside a letter spacing, `%` and viewport units;
   - `color-mix()` without `in <space>` or with more than two colours.
-- **Where a refused value stops.** A token that holds one itself stops the load, in every command. One that comes to it through a reference is one skip in a plan, under `cannot be written` or `cannot be built`, carrying lib's sentence, and `check` refuses a file that names it; in CSS, `onUnresolved` decides.
+- **Where a refused value stops.** A token that holds one itself stops the load, in every command. Where another modifier covers the value at its default, the document loads: that token alone is not written, and the warning names the context, `(mode "density=compact")`. One that comes to it through a reference is one skip in a plan, under `cannot be written` or `cannot be built`, carrying lib's sentence, and `check` refuses a file that names it; in CSS, `onUnresolved` decides.
 - **`currentColor` alone** is kept, and Figma cannot hold it.
 - **A literal brace is written doubled:** `{{size.sm}}` is the text `{size.sm}`, never the token. The same in a token's value, a data file's JSON and a component file's KDL. Still open: a data value that arrives as exactly one reference and lands on `characters` is read as a token reference.
 - **Computed over a token that one modifier changes:** the variable lives in that modifier's collection, with a value for each context, so it follows as the CSS does. In a file built by figma 0.2.1 or earlier it moves there, a breaking step ([SKILL.md](SKILL.md), *More on breaking steps*).

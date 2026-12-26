@@ -1,6 +1,6 @@
 # Commands, flags and exit codes
 
-*Pinned to `@toghen/figma` 0.3.2 and `@toghen/query` and `@toghen/postcss` 0.4.2, checked 25 December 2026 against the usage text both commands print, and on the worked example. The authority is the usage text in `figma/cli/main.ts` and `figma/reference.md` (*The command line: toghen-figma*, *Into FigCraft*, *Headless*, *The lock*).*
+*Pinned to `@toghen/figma` 0.3.3, `@toghen/postcss` 0.4.3 and `@toghen/query` 0.4.2, checked 25 December 2026, and what figma 0.3.3 changed the day after, against the usage text both commands print, and on the worked example. The authority is the usage text in `figma/cli/main.ts` and `figma/reference.md` (*The command line: toghen-figma*, *Into FigCraft*, *Headless*, *The lock*).*
 
 In this file: [How to call it](#how-to-call-it) · [`toghen-figma`](#toghen-figma) · [`toghen-query`](#toghen-query) · [The CSS build](#the-css-build) · [npm scripts](#npm-scripts-a-full-set) · [A CI job](#a-ci-job)
 
@@ -41,12 +41,12 @@ A `<library>` is the library's name as Figma names it, or, with `--figcraft` or 
 | `*.json` positionals | variables, sync, check, members | The entry: one resolver document, one token file, or several token files merged in order, the last winning. `components` refuses one |
 | `*.kdl` positionals | components, sync, check, members | `*.component.kdl` and `*.artboard.kdl`. Component files run first, in dependency order (each after the files defining the components it names; ties keep the order given), then artboards. A run refuses files that name each other in a cycle; `check` and `members` do not. No command reads a `*.blueprint.kdl`: it is the plugin's |
 | `--resolver <entry.json>` | components | Loads the design system for files that take axes or bindings from the tokens (`tokens=`, `(modifier)`). Syncs nothing |
-| `--name <n>` | all but lock | The collection's name for token files. Default: their common folder. Required when they share none |
+| `--name <n>` | all but lock | The collection's name for token files. Default: their common folder. Required when they share none, and for a real run with `--prune` and `--allow-breaking` ([below](#removing-what-has-no-source)) |
 | `--overrides <map.json>` | all but lock | One JSON object: a `$ref` as written → the file to read instead (`lib/reference.md`, *The overrides map*) |
 | `--collection <n>` | variables, sync | The base collection's name. Default: the document's `name`. Keep it the same on every run |
 | `--page <n>` | components, sync | The page sets and artboards live on. It must exist. Default: the current page |
 | `--input <doc>` | components, sync, check, members | The data an artboard reads with `(input)`: a resolver-like document. Refused when no artboard file is given. One per run |
-| `--dry-run` | variables, components, sync; lock in FigCraft | Plans everything, writes nothing. Saves nothing headless. Exits as the run would, but for what `--prune` lists, so give it the flags of the run after it |
+| `--dry-run` | variables, components, sync; lock in FigCraft | Plans everything, writes nothing. Saves nothing headless. Exits as the run would, but for `--prune`: what it lists exits 1 with any flag, and a missing `--name` is only a `note:`. Give it the flags of the run after it |
 | `--verbose` | variables, components, sync | Lists every skip of a plan, with no list cut at ten, every style a plan writes, and every patch of a component set with its fields. The line formats: [messages.md](messages.md), *Variables and styles* |
 | `--allow-breaking` | variables, components, sync | Takes the steps that break instances, delete a mode or remove a variable or style. The person's call. A file built by figma 0.2.1 or earlier may need one run with it (`SKILL.md`, *More on breaking steps*) |
 | `--overwrite-drift` | variables, components, sync | Writes the source over every hand edit. All or nothing. The person's call |
@@ -62,6 +62,7 @@ A `<library>` is the library's name as Figma names it, or, with `--figcraft` or 
 Every real run stamps on each set and artboard the fingerprint of what it wrote. With `--skip-unchanged`, one whose stamp holds the fingerprint of what this run would write is left unread, and the run says `unchanged, its fingerprint the same; not read`.
 
 - It trusts the fingerprint: a hand edit in a skipped set or artboard is not looked for, so keep a run without it for that.
+- A set or artboard whose stamp does not name the run's token document is read, once, and then records it.
 - A new Toghen version reads everything once: run one real run after upgrading.
 - In FigCraft a dry run with it reads an artboard's insides only where it compares it, so it does not see a set a person put in one: the note and `--prune` leave it out.
 
@@ -69,11 +70,14 @@ Every real run stamps on each set and artboard the fingerprint of what it wrote.
 
 `--prune` says that the files given are the whole system for the file the run writes. Give it every file, or it takes the ones left out for gone.
 
-- `components` and `sync` list each set and artboard Toghen made there that no file declares; `variables` and `sync` each variable and style whose token is gone. Each is a `breaking:` line.
+- `components` and `sync` list each set and artboard Toghen made there that no file declares, but for those another token document built; `variables` and `sync` each variable and style whose token is gone. Each is a `breaking:` line.
 - A dry run that lists any exits 1, with `--allow-breaking` too. A real run stops unless `--allow-breaking` is given too, and with it removes them at its end, the variables and styles only when no step failed.
 - An empty page or collection stays.
-- Without `--prune`, `components` and `sync` print one `note:` that counts the sets and artboards no file of the run declares, and names ten at most. It changes no exit code. A run on some of the files names the others' too.
-- A set does not say which token document it was built from. Where two systems are built into one file, a run of either names the other's sets, and `--prune` lists them: do not prune there.
+- Without `--prune`, `components` and `sync` print one `note:` that counts the sets and artboards no file of the run declares, and names ten at most. It changes no exit code. A run on some of the files names the others' too, of the same document.
+- Each set and artboard records the token document it was built from, by the document's name, and a run leaves another document's alone. One built by figma 0.3.2 or earlier has no record until its next build with a document, so any run may list it: build both systems once before you prune, and read the listing.
+- **Two documents of one name count as one.** Token files with no `--name` take the name of their folder, so a real run of them with `--prune` and `--allow-breaking` stops before it writes, exit 1, and says the name in use. Pass that name to keep everything as it is. A dry run says so in a `note:`. A resolver document ignores `--name` and is not stopped.
+- `components` without `--resolver` has no document. With `--prune` it leaves every set that records one alone, and says so in a `warning:`. Its exit code does not change for that.
+- Two documents that declare a component of one name share its set. Each run takes it, with a `warning:` that names the other document, and it then counts as built from the one that ran last.
 - With `--library` it cleans the library, whose sets, variables and styles other files may use.
 
 ### Exit codes
@@ -87,7 +91,7 @@ Every real run stamps on each set and artboard the fingerprint of what it wrote.
 What makes `variables`, `components` and `sync` exit 1:
 
 - before anything is read: a wrong argument; a `--figcraft-file`, or a `--library` the run builds, whose folder does not exist; a `--use` file that does not exist;
-- before anything is written: a file that cannot be read, an error of the check, component files that name each other in a cycle, a plan that stopped, a breaking step among the variables, a stray or a set with no source, without `--allow-breaking`;
+- before anything is written: a file that cannot be read, an error of the check, component files that name each other in a cycle, `--prune` with `--allow-breaking` for token files with no `--name`, a plan that stopped, a breaking step among the variables, a stray or a set with no source, without `--allow-breaking`;
 - on the way: a write that Figma or FigCraft refused, a component not built (its own breaking step refused, among the reasons), the plugin gone, a headless request not answered in time;
 - at the end: a headless save that failed;
 - in a dry run, what would stop the run after it: a `breaking:` line without `--allow-breaking`, a file whose plan the run refuses, with any flag, and anything `--prune` lists, with `--allow-breaking` too.
@@ -183,6 +187,7 @@ await writeFile('dist/mini.css', css);
 - A Vite 8 production build minifies its CSS with Lightning CSS by default, and at Vite's default targets Lightning CSS lowers each `light-dark()` pair. Lowered, a pair is decided at the root, so a subtree's own `color-scheme` is ignored; with no `color-scheme` in the stylesheet, the colour is lost.
   - Exclude the lowering: `css: { lightningcss: { exclude: Features.LightDark } }` in `vite.config.js`, with `Features` from `lightningcss` in the dev dependencies. See `postcss/guide.md` (*When Lightning CSS runs after the plugin*).
 - `onUnresolved: 'throw'` makes a missing token fail the build. Use it in CI.
+- For a build with no PostCSS step (Bun, Rspack, or a script that calls Lightning CSS), see `postcss/guide.md` (*When the build has no PostCSS*). Not for Vite, which has PostCSS inside.
 - The stylesheet holds `@layer tokens { @toghen contexts; }` and `@toghen mixins;` at its top level. See `postcss/guide.md`.
 
 ## npm scripts, a full set
